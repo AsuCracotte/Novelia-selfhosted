@@ -97,6 +97,7 @@ function createWindow() {
     minHeight: 500,
     ...(st.bounds || {}),
     title: "Novelia",
+    ...(process.platform === "linux" && { icon: path.join(__dirname, "icon.png") }),
     show: false,
     backgroundColor: nativeTheme.shouldUseDarkColors ? "#1e1f24" : "#fbfbfa",
     autoHideMenuBar: true,

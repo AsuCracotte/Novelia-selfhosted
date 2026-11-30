@@ -1,7 +1,7 @@
 {
   "name": "novelia-desktop",
   "productName": "Novelia",
-  "version": "3.0.2",
+  "version": "3.0.3",
   "description": "Novelia — desktop app (Windows, macOS, Linux) for a self-hosted Novelia server",
   "author": "Novelia contributors",
   "license": "MIT",
@@ -26,6 +26,7 @@
       "main.js",
       "preload.js",
       "offline.html",
+      "icon.png",
       "config.json",
       "package.json"
     ],
