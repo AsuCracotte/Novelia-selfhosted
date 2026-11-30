@@ -1,6 +1,7 @@
 #!/bin/sh
-# Installe Piper et les voix de tts/voices.sha256 dans $1 (image Docker : /opt/piper).
-# Chaque fichier téléchargé est vérifié (SHA-256) : une source modifiée fait échouer la construction.
+# Installs Piper (read-aloud engine) and the voices listed in tts/voices.sha256 into $1.
+# Called by the Dockerfile (target: /opt/piper). Every download is checked against its SHA-256:
+# a modified file makes the build fail. To add a voice, add its files and checksums to voices.sha256.
 set -eu
 D=$1; REL=2023.11.14-2; HF=https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0
 case "$(uname -m)" in

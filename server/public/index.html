@@ -1,237 +1,614 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Novelia — liseuse EPUB synchronisée</title>
-<meta name="description" content="Novelia : lisez vos livres EPUB dans le navigateur, sur téléphone, Windows, macOS et Linux. Progression, notes et collections synchronisées. Sans publicité.">
-<meta name="theme-color" content="#fbfaf7"><link rel="icon" href="icon.svg">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,100..900,0..100,0..1;1,9..144,100..900,0..100,0..1&family=Literata:ital,opsz,wght@0,7..72,300..700;1,7..72,300..700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
-<link rel="stylesheet" href="site.css?v=3.1.0"><link rel="stylesheet" href="home.css?v=3.1.0">
-<script>(function(r){r.classList.add("js");try{var l=JSON.parse(localStorage.folioSiteLook||"{}");if(l.theme)r.dataset.theme=l.theme;if(l.font)r.dataset.font=l.font;if(l.size)r.style.setProperty("--ts",l.size)}catch(e){}})(document.documentElement)</script>
-<meta property="og:title" content="Novelia"><meta property="og:description" content="Vos livres, partout. Liseuse EPUB synchronisée, sans publicité."><meta property="og:image" content="img/fr-library.webp">
-</head><body class="home">
-<svg width="0" height="0" style="position:absolute"><defs>
-<symbol id="i-sync" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-15.5 6.2M3 12A9 9 0 0 1 18.5 5.8"/><path d="M18.5 2v3.8h-3.8M5.5 22v-3.8h3.8"/></symbol>
-<symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></symbol>
-<symbol id="i-stack" viewBox="0 0 24 24"><path d="M4 7h16M6 4h12M3 10h18v10H3z"/></symbol>
-<symbol id="i-aa" viewBox="0 0 24 24"><path d="m3 18 5-12 5 12M4.8 14h6.4M15 18v-5.5a3 3 0 0 1 6 0V18M15 15h6"/></symbol>
-<symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18a5 5 0 1 1 1-9.9A6 6 0 0 1 19 10a4 4 0 0 1-1 8z"/><path d="m3 3 18 18"/></symbol>
-<symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
-<symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 9.8"/></symbol>
-<symbol id="i-win" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
-<symbol id="i-mac" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="11" rx="2"/><path d="M2 19h20l-2-4H4z"/></symbol>
-<symbol id="i-linux" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m7 9 3 3-3 3M12 15h5"/></symbol>
-<symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></symbol>
-<symbol id="i-web" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
-<symbol id="i-gh" viewBox="0 0 24 24"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></symbol>
-<symbol id="i-server" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></symbol>
-<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
-<symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
-</defs></svg>
-<div class="ribbon-w" aria-hidden="true"><div class="ribbon"></div></div>
-<div class="folio-no" aria-hidden="true">— <span id="pageNo">1</span> —</div>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Novelia — liseuse EPUB synchronisée</title>
+    <meta
+      name="description"
+      content="Novelia : lisez vos livres EPUB dans le navigateur, sur téléphone, Windows, macOS et Linux. Progression, notes et collections synchronisées. Sans publicité."
+    />
+    <meta name="theme-color" content="#fbfaf7" />
+    <link rel="icon" href="icon.svg" />
+    <link rel="stylesheet" href="/app/fonts/fraunces.css" />
+    <link rel="stylesheet" href="/app/fonts/literata.css" />
+    <link rel="stylesheet" href="/app/fonts/atkinson-hyperlegible.css" />
+    <link rel="stylesheet" href="site.css?v=3.3.5" />
+    <link rel="stylesheet" href="home.css?v=3.3.5" />
+    <script>
+      (function (r) {
+        try {
+          [localStorage, sessionStorage].forEach(function (s) {
+            Object.keys(s).forEach(function (k) {
+              if (k.indexOf("folio") === 0) {
+                var n = "novelia" + k.slice(5);
+                if (s.getItem(n) === null) s.setItem(n, s.getItem(k));
+                s.removeItem(k);
+              }
+            });
+          });
+        } catch (e) {}
+        r.classList.add("js");
+        try {
+          var l = JSON.parse(localStorage.noveliaSiteLook || "{}");
+          if (l.theme) r.dataset.theme = l.theme;
+          if (l.font) r.dataset.font = l.font;
+          if (l.size) r.style.setProperty("--ts", l.size);
+        } catch (e) {}
+      })(document.documentElement);
+    </script>
+    <meta property="og:title" content="Novelia" />
+    <meta
+      property="og:description"
+      content="Vos livres, partout. Liseuse EPUB synchronisée, sans publicité."
+    />
+    <meta property="og:image" content="img/fr-library.webp" />
+  </head>
+  <body class="home">
+    <svg width="0" height="0" style="position: absolute">
+      <defs>
+        <symbol id="i-sync" viewBox="0 0 24 24">
+          <path d="M21 12a9 9 0 0 1-15.5 6.2M3 12A9 9 0 0 1 18.5 5.8" />
+          <path d="M18.5 2v3.8h-3.8M5.5 22v-3.8h3.8" />
+        </symbol>
+        <symbol id="i-pen" viewBox="0 0 24 24">
+          <path d="M4 20h4L19 9l-4-4L4 16z" />
+          <path d="M13.5 6.5l4 4" />
+        </symbol>
+        <symbol id="i-stack" viewBox="0 0 24 24"><path d="M4 7h16M6 4h12M3 10h18v10H3z" /></symbol>
+        <symbol id="i-aa" viewBox="0 0 24 24">
+          <path d="m3 18 5-12 5 12M4.8 14h6.4M15 18v-5.5a3 3 0 0 1 6 0V18M15 15h6" />
+        </symbol>
+        <symbol id="i-cloud" viewBox="0 0 24 24">
+          <path d="M7 18a5 5 0 1 1 1-9.9A6 6 0 0 1 19 10a4 4 0 0 1-1 8z" />
+          <path d="m3 3 18 18" />
+        </symbol>
+        <symbol id="i-lock" viewBox="0 0 24 24">
+          <rect x="4" y="10" width="16" height="11" rx="3" />
+          <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+        </symbol>
+        <symbol id="i-check" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9" />
+          <path d="m8 12.5 2.8 2.8L16 9.8" />
+        </symbol>
+        <symbol id="i-win" viewBox="0 0 24 24">
+          <rect x="3" y="4" width="18" height="13" rx="2" />
+          <path d="M8 21h8M12 17v4" />
+        </symbol>
+        <symbol id="i-mac" viewBox="0 0 24 24">
+          <rect x="4" y="4" width="16" height="11" rx="2" />
+          <path d="M2 19h20l-2-4H4z" />
+        </symbol>
+        <symbol id="i-linux" viewBox="0 0 24 24">
+          <rect x="3" y="4" width="18" height="16" rx="3" />
+          <path d="m7 9 3 3-3 3M12 15h5" />
+        </symbol>
+        <symbol id="i-phone" viewBox="0 0 24 24">
+          <rect x="6" y="2" width="12" height="20" rx="3" />
+          <path d="M11 18h2" />
+        </symbol>
+        <symbol id="i-web" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
+        </symbol>
+        <symbol id="i-gh" viewBox="0 0 24 24">
+          <path
+            d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"
+          />
+        </symbol>
+        <symbol id="i-server" viewBox="0 0 24 24">
+          <rect x="3" y="4" width="18" height="7" rx="2" />
+          <rect x="3" y="13" width="18" height="7" rx="2" />
+          <path d="M7 7.5h.01M7 16.5h.01" />
+        </symbol>
+        <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></symbol>
+        <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></symbol>
+      </defs>
+    </svg>
+    <div class="ribbon-w" aria-hidden="true"><div class="ribbon"></div></div>
+    <div class="novelia-no" aria-hidden="true">— <span id="pageNo">1</span> —</div>
 
-<header class="nav"><div class="wrap">
- <a class="logo" href="/"><img src="icon.svg" alt="">Novelia</a>
- <a class="lk" href="#sommaire" data-t="navToc">Fonctionnalités</a>
- <a class="lk" href="/download" data-t="navDownload">Télécharger</a>
- <div class="lang"><button data-l="fr">FR</button><button data-l="en">EN</button></div>
- <a class="btn pri sm" href="/app/"><svg class="i"><use href="#i-arrow"/></svg><span data-t="navOpen">Ouvrir Novelia</span></a>
-</div></header>
+    <header class="nav">
+      <div class="wrap">
+        <a class="logo" href="/"><img src="icon.svg" alt="" />Novelia</a>
+        <a class="lk" href="#sommaire" data-t="navToc">Fonctionnalités</a>
+        <a class="lk" href="/download" data-t="navDownload">Télécharger</a>
+        <div class="lang">
+          <button data-l="fr" lang="fr" title="Français">FR</button
+          ><button data-l="en" lang="en" title="English">EN</button>
+        </div>
+        <a class="btn pri sm" href="/app/"
+          ><svg class="i"><use href="#i-arrow" /></svg
+          ><span data-t="navOpen">Ouvrir Novelia</span></a
+        >
+      </div>
+    </header>
 
-<main>
-<!-- couverture : le titre s'encre, le livre s'ouvre au défilement -->
-<section class="hero2" id="top">
- <div class="wrap">
-  <p class="eyebrow" data-t="eyebrow">Liseuse EPUB · sans publicité</p>
-  <h1 class="ink" id="inkTitle"><span class="ln" data-t="h1a">Vos livres.</span><span class="ln" data-t="h1b">Partout.</span><em class="ln" data-t="h1c">Magnifiquement.</em></h1>
-  <p class="lead2" data-t="lead">Novelia est une liseuse EPUB élégante et sans publicité. Lisez dans votre navigateur, sur votre téléphone ou avec l’appli pour Windows, macOS et Linux : votre page, vos notes et vos collections vous suivent.</p>
-  <div class="ctas"><a class="btn pri" href="/app/"><span data-t="ctaRead">Commencer à lire</span><svg class="i"><use href="#i-arrow"/></svg></a>
-   <a class="btn ghost" href="/download"><svg class="i"><use href="#i-dl"/></svg><span data-t="ctaDl">Télécharger l’appli</span></a></div>
-  <p class="small" data-t="free">Gratuit · rien à installer pour commencer · fonctionne hors ligne</p>
+    <main>
+      <section class="hero2" id="top">
+        <div class="wrap">
+          <p class="eyebrow" data-t="eyebrow">Liseuse EPUB · sans publicité</p>
+          <h1 class="ink" id="inkTitle">
+            <span class="ln" data-t="h1a">Vos livres.</span
+            ><span class="ln" data-t="h1b">Partout.</span
+            ><em class="ln" data-t="h1c">Magnifiquement.</em>
+          </h1>
+          <p class="lead2" data-t="lead">
+            Novelia est une liseuse EPUB élégante et sans publicité. Lisez dans votre navigateur,
+            sur votre téléphone ou avec l’appli pour Windows, macOS et Linux : votre page, vos notes
+            et vos collections vous suivent.
+          </p>
+          <div class="ctas">
+            <a class="btn pri" href="/app/"
+              ><span data-t="ctaRead">Commencer à lire</span
+              ><svg class="i"><use href="#i-arrow" /></svg
+            ></a>
+            <a class="btn ghost" href="/download"
+              ><svg class="i"><use href="#i-dl" /></svg
+              ><span data-t="ctaDl">Télécharger l’appli</span></a
+            >
+          </div>
+          <p class="small" data-t="free">
+            Gratuit · rien à installer pour commencer · fonctionne hors ligne
+          </p>
 
-  <div class="book" id="book">
-   <div class="under"><div class="bar"><i></i><i></i><i></i><span id="host">folio.example.org</span></div><img data-shot="library" data-alt="altLibrary" src="img/fr-library.webp" width="1280" height="800" alt="Bibliothèque de Novelia : livre en cours, collections et étagère"></div>
-   <div class="phone"><img data-shot="phone-library" data-alt="altPhone" src="img/fr-phone-library.webp" width="780" height="1688" alt="Novelia sur téléphone : la bibliothèque"></div>
-   <div class="cover" aria-hidden="true">
-    <div class="cover-front"><img src="icon.svg" alt=""><b>Novelia</b><span data-t="coverSub">Tome I · Vos livres</span><small data-t="coverHint">Faites défiler pour ouvrir</small></div>
-    <div class="cover-back"><div class="exlibris"><small>Ex libris</small><b data-t="exlibris">Ce livre appartient à… vous.</b></div></div>
-   </div>
-  </div>
- </div>
-</section>
+          <div class="book" id="book">
+            <div class="under">
+              <div class="bar"><i></i><i></i><i></i></div>
+              <img
+                data-shot="library"
+                data-alt="altLibrary"
+                src="img/fr-library.webp"
+                width="1280"
+                height="800"
+                alt="Bibliothèque de Novelia : livre en cours, collections et étagère"
+              />
+            </div>
+            <div class="phone">
+              <img
+                data-shot="phone-library"
+                data-alt="altPhone"
+                src="img/fr-phone-library.webp"
+                width="780"
+                height="1688"
+                alt="Novelia sur téléphone : la bibliothèque"
+              />
+            </div>
+            <div class="cover" aria-hidden="true">
+              <div class="cover-front">
+                <img src="icon.svg" alt="" /><b>Novelia</b
+                ><span data-t="coverSub">Tome I · Vos livres</span
+                ><small data-t="coverHint">Faites défiler pour ouvrir</small>
+              </div>
+              <div class="cover-back">
+                <div class="exlibris">
+                  <small>Ex libris</small><b data-t="exlibris">Ce livre appartient à… vous.</b>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
-<!-- I. synchronisation : les mots se lisent au fil du défilement -->
-<section class="scene" id="sync" style="--h:220vh">
- <div class="pin"><div class="wrap">
-  <p class="label" data-t="c1k">Synchronisation</p>
-  <h2 class="t" data-t="c1t">Reprenez où vous étiez.</h2>
-  <p class="read" id="readText" data-t="c1text">L’année 1866 fut marquée par un événement bizarre, un phénomène inexpliqué et inexplicable que personne n’a sans doute oublié. Sans parler des rumeurs qui agitaient les populations des ports, les gens de mer furent particulièrement émus.</p>
-  <div class="track" id="track"><span data-t="dPc">Ordinateur</span><span data-t="pPhoneT">Téléphone</span><span data-t="pWebT">Navigateur</span><i class="rule"><b></b></i><em id="pct">0 %</em></div>
- </div></div>
-</section>
+      <section class="scene" id="sync" style="--h: 220vh">
+        <div class="pin">
+          <div class="wrap">
+            <p class="label" data-t="c1k">Synchronisation</p>
+            <h2 class="t" data-t="c1t">Reprenez où vous étiez.</h2>
+            <p class="read" id="readText" data-t="c1text">
+              L’année 1866 fut marquée par un événement bizarre, un phénomène inexpliqué et
+              inexplicable que personne n’a sans doute oublié. Sans parler des rumeurs qui agitaient
+              les populations des ports, les gens de mer furent particulièrement émus.
+            </p>
+            <div class="track" id="track">
+              <span data-t="dPc">Ordinateur</span><span data-t="pPhoneT">Téléphone</span
+              ><span data-t="pWebT">Navigateur</span><i class="rule"><b></b></i
+              ><em id="pct">0 %</em>
+            </div>
+          </div>
+        </div>
+      </section>
 
-<!-- II. mise en page : les réglages du lecteur s'appliquent à tout le site -->
-<section id="layout" class="chap">
- <div class="wrap two">
-  <div class="txt">
-   <p class="label" data-t="c2k">Mise en page</p>
-   <h2 class="t" data-t="c2t">Cette page se règle comme un livre.</h2>
-   <p class="sub2" data-t="c2p">Changez le thème, la police ou la taille : c’est tout le site qui se recompose, comme vos livres dans Novelia.</p>
-   <div class="newnote"><span class="mini on"></span><p data-th="newNote"><b>Nouveau</b> · Chaque appareil choisit ce qu’il synchronise : des marges larges sur l’ordinateur, serrées sur le téléphone.</p></div>
-  </div>
-  <div class="tset" id="tset" data-rv></div>
- </div>
-</section>
+      <section id="layout" class="chap">
+        <div class="wrap two">
+          <div class="txt">
+            <p class="label" data-t="c2k">Mise en page</p>
+            <h2 class="t" data-t="c2t">Cette page se règle comme un livre.</h2>
+            <p class="sub2" data-t="c2p">
+              Changez le thème, la police ou la taille : c’est tout le site qui se recompose, comme
+              vos livres dans Novelia.
+            </p>
+            <div class="newnote">
+              <span class="mini on"></span>
+              <p data-th="newNote">
+                <b>Nouveau</b> · Chaque appareil choisit ce qu’il synchronise : des marges larges
+                sur l’ordinateur, serrées sur le téléphone.
+              </p>
+            </div>
+          </div>
+          <div class="tset" id="tset" data-rv></div>
+        </div>
+      </section>
 
-<!-- III. fonctionnalités -->
-<section id="sommaire" class="chap">
- <div class="wrap">
-  <p class="label" data-t="c3k">Fonctionnalités</p>
-  <h2 class="t" data-t="c3t">Tout pour lire, rien de plus.</h2>
-  <dl class="feats2">
-   <div><dt data-t="f1t"></dt><dd data-t="f1p"></dd></div>
-   <div><dt data-t="f2t"></dt><dd data-t="f2p"></dd></div>
-   <div><dt data-t="f3t"></dt><dd data-t="f3p"></dd></div>
-   <div><dt data-t="f4t"></dt><dd data-t="f4p"></dd></div>
-   <div><dt data-t="f7t"></dt><dd data-t="f7p"></dd></div>
-   <div><dt data-t="f5t"></dt><dd data-t="f5p"></dd></div>
-   <div><dt data-t="f10t"></dt><dd data-t="f10p"></dd></div>
-   <div><dt data-t="f8t"></dt><dd data-t="f8p"></dd></div>
-   <div><dt data-t="f9t"></dt><dd data-t="f9p"></dd></div>
-   <div><dt data-t="f12t"></dt><dd data-t="f12p"></dd></div>
-   <div><dt data-t="f11t"></dt><dd data-t="f11p"></dd></div>
-   <div><dt data-t="f6t"></dt><dd data-t="f6p"></dd></div>
-  </dl>
- </div>
-</section>
+      <section id="sommaire" class="chap">
+        <div class="wrap">
+          <p class="label" data-t="c3k">Fonctionnalités</p>
+          <h2 class="t" data-t="c3t">Tout pour lire, rien de plus.</h2>
+          <dl class="feats2">
+            <div>
+              <dt data-t="f1t"></dt>
+              <dd data-t="f1p"></dd>
+            </div>
+            <div>
+              <dt data-t="f2t"></dt>
+              <dd data-t="f2p"></dd>
+            </div>
+            <div>
+              <dt data-t="f3t"></dt>
+              <dd data-t="f3p"></dd>
+            </div>
+            <div>
+              <dt data-t="f4t"></dt>
+              <dd data-t="f4p"></dd>
+            </div>
+            <div>
+              <dt data-t="f7t"></dt>
+              <dd data-t="f7p"></dd>
+            </div>
+            <div>
+              <dt data-t="f5t"></dt>
+              <dd data-t="f5p"></dd>
+            </div>
+            <div>
+              <dt data-t="f10t"></dt>
+              <dd data-t="f10p"></dd>
+            </div>
+            <div>
+              <dt data-t="f8t"></dt>
+              <dd data-t="f8p"></dd>
+            </div>
+            <div>
+              <dt data-t="f9t"></dt>
+              <dd data-t="f9p"></dd>
+            </div>
+            <div>
+              <dt data-t="f12t"></dt>
+              <dd data-t="f12p"></dd>
+            </div>
+            <div>
+              <dt data-t="f11t"></dt>
+              <dd data-t="f11p"></dd>
+            </div>
+            <div>
+              <dt data-t="f6t"></dt>
+              <dd data-t="f6p"></dd>
+            </div>
+          </dl>
+        </div>
+      </section>
 
-<!-- IV. atelier : écrire puis écouter — démos vivantes, aux couleurs et polices du site -->
-<section id="studio" class="chap">
- <div class="wrap two">
-  <div class="txt">
-   <p class="label" data-t="c6k">Écrire</p>
-   <h2 class="t" data-t="c6t">Votre livre, chapitre après chapitre.</h2>
-   <p class="sub2" data-t="f8p"></p>
-  </div>
-  <div class="wcard" id="wcard" data-rv aria-hidden="true">
-   <div class="wc-top"><b data-t="wcBook">Le Phare des Brumes</b><span class="wc-st"><i></i><em id="wcSt" data-t="wcSaved">Enregistré</em></span></div>
-   <div class="wc-chs"><span class="on" data-t="wcCh1">La lettre</span><span data-t="wcCh2">La marée</span><span data-t="wcCh3">Le gardien</span></div>
-   <div class="wc-page"><h4 data-t="wcCh1">La lettre</h4><p id="wcTxt"></p></div>
-   <div class="wc-foot"><small id="wcWords"></small><span class="wc-epub"><svg class="i"><use href="#i-dl"/></svg>EPUB</span></div>
-   <p hidden id="wcSrc" data-t="wcText">Le facteur ne montait jamais jusqu’au phare. Pourtant, ce matin-là, une enveloppe bleue attendait sur la troisième marche, coincée sous un galet pour que le vent ne l’emporte pas.</p>
-  </div>
- </div>
- <div class="wrap two rev">
-  <div class="txt">
-   <p class="label" data-t="c7k">Écouter</p>
-   <h2 class="t" data-t="c7t">Fermez les yeux, le livre continue.</h2>
-   <p class="sub2" data-t="f9p"></p>
-  </div>
-  <div class="lcard" id="lcard" data-rv>
-   <p class="lc-txt" id="lcTxt" aria-hidden="true"></p>
-   <p hidden id="lcSrc" data-t="lcText">Au loin, la corne de brume répondit. Margot glissa la lettre dans sa poche et monta les cent douze marches. Là-haut, la lanterne tournait encore. Elle déplia la feuille et lut la première phrase à voix haute, pour que la mer l’entende aussi.</p>
-   <div class="lc-voices"><button class="on" data-t="lcV0">Femme · chaleureuse</button><button data-t="lcV1">Homme · posé</button><button data-t="lcV2">Femme · claire</button></div>
-   <div class="lc-bar"><button class="lc-pp" id="lcPP" aria-label="Lecture / pause"><svg viewBox="0 0 24 24"><path class="pa" d="M8 5h3v14H8zM13 5h3v14h-3z"/><path class="pl" d="M8 5l11 7-11 7z"/></svg></button>
-    <span class="lc-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="lc-sp">1×</span></div>
-  </div>
- </div>
-  <div class="wrap two">
-   <div class="txt">
-    <p class="label" data-t="c8k">Annoter</p>
-    <h2 class="t" data-t="c8t">Un mot laissé sur la page.</h2>
-    <p class="sub2" data-t="f12p"></p>
-   </div>
-   <div class="pcard" id="pcard" data-rv>
-    <div class="pc-page" id="pcPage">
-     <p class="pc-txt"><span data-t="pcA">Margot relut la lettre deux fois.</span> <mark data-t="pcHl">Personne n’écrivait plus au gardien depuis la tempête de 1953,</mark> <span data-t="pcB">et pourtant l’écriture lui semblait familière, penchée, pressée, comme celle de quelqu’un qui craint d’oublier ce qu’il veut dire.</span></p>
-     <p class="pc-txt"><span data-t="pcC">Elle posa l’enveloppe sur la rambarde et regarda la mer.</span></p>
-     <div class="pc-note" id="pcNote" aria-hidden="true">
-      <q data-t="pcHl">Personne n’écrivait plus au gardien depuis la tempête de 1953,</q>
-      <p data-t="pcNoteT">Qui a pu écrire ? Relire le chapitre 1 !</p>
-      <i class="pc-rz" id="pcRz"></i>
-     </div>
-    </div>
-    <p class="pc-hint" data-t="pcHint">Glissez le post-it, tirez son coin pour l’agrandir.</p>
-   </div>
-  </div>
-</section>
+      <section id="studio" class="chap">
+        <div class="wrap two">
+          <div class="txt">
+            <p class="label" data-t="c6k">Écrire</p>
+            <h2 class="t" data-t="c6t">Votre livre, chapitre après chapitre.</h2>
+            <p class="sub2" data-t="f8p"></p>
+          </div>
+          <div class="wcard" id="wcard" data-rv aria-hidden="true">
+            <div class="wc-top">
+              <b data-t="wcBook">Le Phare des Brumes</b
+              ><span class="wc-st"><i></i><em id="wcSt" data-t="wcSaved">Enregistré</em></span>
+            </div>
+            <div class="wc-chs">
+              <span class="on" data-t="wcCh1">La lettre</span><span data-t="wcCh2">La marée</span
+              ><span data-t="wcCh3">Le gardien</span>
+            </div>
+            <div class="wc-page">
+              <h4 data-t="wcCh1">La lettre</h4>
+              <p id="wcTxt"></p>
+            </div>
+            <div class="wc-foot">
+              <small id="wcWords"></small
+              ><span class="wc-epub"
+                ><svg class="i"><use href="#i-dl" /></svg>EPUB</span
+              >
+            </div>
+            <p hidden id="wcSrc" data-t="wcText">
+              Le facteur ne montait jamais jusqu’au phare. Pourtant, ce matin-là, une enveloppe
+              bleue attendait sur la troisième marche, coincée sous un galet pour que le vent ne
+              l’emporte pas.
+            </p>
+          </div>
+        </div>
+        <div class="wrap two rev">
+          <div class="txt">
+            <p class="label" data-t="c7k">Écouter</p>
+            <h2 class="t" data-t="c7t">Fermez les yeux, le livre continue.</h2>
+            <p class="sub2" data-t="f9p"></p>
+          </div>
+          <div class="lcard" id="lcard" data-rv>
+            <p class="lc-txt" id="lcTxt" aria-hidden="true"></p>
+            <p hidden id="lcSrc" data-t="lcText">
+              Au loin, la corne de brume répondit. Margot glissa la lettre dans sa poche et monta
+              les cent douze marches. Là-haut, la lanterne tournait encore. Elle déplia la feuille
+              et lut la première phrase à voix haute, pour que la mer l’entende aussi.
+            </p>
+            <div class="lc-voices">
+              <button class="on" data-t="lcV0">Femme · chaleureuse</button
+              ><button data-t="lcV1">Homme · posé</button
+              ><button data-t="lcV2">Femme · claire</button>
+            </div>
+            <div class="lc-bar">
+              <button class="lc-pp" id="lcPP" aria-label="Lecture / pause">
+                <svg viewBox="0 0 24 24">
+                  <path class="pa" d="M8 5h3v14H8zM13 5h3v14h-3z" />
+                  <path class="pl" d="M8 5l11 7-11 7z" />
+                </svg>
+              </button>
+              <span class="lc-wave" aria-hidden="true"
+                ><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i
+                ><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i
+                ><i></i><i></i><i></i><i></i></span
+              ><span class="lc-sp">1×</span>
+            </div>
+          </div>
+        </div>
+        <div class="wrap two">
+          <div class="txt">
+            <p class="label" data-t="c8k">Annoter</p>
+            <h2 class="t" data-t="c8t">Un mot laissé sur la page.</h2>
+            <p class="sub2" data-t="f12p"></p>
+          </div>
+          <div class="pcard" id="pcard" data-rv>
+            <div class="pc-page" id="pcPage">
+              <p class="pc-txt">
+                <span data-t="pcA">Margot relut la lettre deux fois.</span>
+                <mark data-t="pcHl"
+                  >Personne n’écrivait plus au gardien depuis la tempête de 1953,</mark
+                >
+                <span data-t="pcB"
+                  >et pourtant l’écriture lui semblait familière, penchée, pressée, comme celle de
+                  quelqu’un qui craint d’oublier ce qu’il veut dire.</span
+                >
+              </p>
+              <p class="pc-txt">
+                <span data-t="pcC">Elle posa l’enveloppe sur la rambarde et regarda la mer.</span>
+              </p>
+              <div class="pc-note" id="pcNote" aria-hidden="true">
+                <q data-t="pcHl">Personne n’écrivait plus au gardien depuis la tempête de 1953,</q>
+                <p data-t="pcNoteT">Qui a pu écrire ? Relire le chapitre 1 !</p>
+                <i class="pc-rz" id="pcRz"></i>
+              </div>
+            </div>
+            <p class="pc-hint" data-t="pcHint">
+              Glissez le post-it, tirez son coin pour l’agrandir.
+            </p>
+          </div>
+        </div>
+      </section>
 
-<!-- V. notes : le surligneur passe -->
-<section id="notes" class="chap">
- <div class="wrap">
-  <p class="label" data-t="c4k">Notes</p>
-  <p class="marks" data-rv data-th="c4p">Un bon livre se lit <mark class="hl y">deux fois</mark> : la première pour l’histoire, la seconde pour <mark class="hl g">tout ce qu’on avait souligné</mark>. Novelia garde chaque passage, <mark class="hl b">classé par chapitre</mark>, prêt à être copié ou <mark class="hl p">exporté en Markdown</mark>.</p>
-  <p class="try" data-rv data-th="c4try">Essayez : <b>sélectionnez</b> n’importe quelle phrase de cette page.</p>
-  <div class="frame tilt" data-rv><img data-shot="notes" data-alt="altNotes" src="img/fr-notes.webp" width="1280" height="800" alt="Novelia : surlignages et notes classés par chapitre" loading="lazy"></div>
- </div>
-</section>
+      <section id="notes" class="chap">
+        <div class="wrap">
+          <p class="label" data-t="c4k">Notes</p>
+          <p class="marks" data-rv data-th="c4p">
+            Un bon livre se lit <mark class="hl y">deux fois</mark> : la première pour l’histoire,
+            la seconde pour <mark class="hl g">tout ce qu’on avait souligné</mark>. Novelia garde
+            chaque passage, <mark class="hl b">classé par chapitre</mark>, prêt à être copié ou
+            <mark class="hl p">exporté en Markdown</mark>.
+          </p>
+          <p class="try" data-rv data-th="c4try">
+            Essayez : <b>sélectionnez</b> n’importe quelle phrase de cette page.
+          </p>
+          <div class="frame tilt" data-rv>
+            <img
+              data-shot="notes"
+              data-alt="altNotes"
+              src="img/fr-notes.webp"
+              width="1280"
+              height="800"
+              alt="Novelia : surlignages et notes classés par chapitre"
+              loading="lazy"
+            />
+          </div>
+        </div>
+      </section>
 
-<!-- VI. partout -->
-<section id="platforms" class="chap">
- <div class="wrap center">
-  <p class="label" data-t="c5k">Partout</p>
-  <p class="roll-line"><span data-t="c5a">Lisez sur</span> <span class="roll" id="roll"><span><b>Windows</b><b>macOS</b><b>Linux</b><b>Android</b><b>iPhone</b><b data-t="c5web">le navigateur</b></span></span></p>
-  <p class="sub2 c" data-t="c5p">Un seul compte : votre page, vos notes et vos collections vous suivent d’un appareil à l’autre.</p>
-  <nav class="plats2">
-   <a href="/download#windows"><svg class="i"><use href="#i-win"/></svg>Windows</a>
-   <a href="/download#mac"><svg class="i"><use href="#i-mac"/></svg>macOS</a>
-   <a href="/download#linux"><svg class="i"><use href="#i-linux"/></svg>Linux</a>
-   <a href="/download#phone"><svg class="i"><use href="#i-phone"/></svg>Android · iPhone</a>
-   <a href="/app/"><svg class="i"><use href="#i-web"/></svg><span data-t="pWebT">Navigateur</span></a>
-  </nav>
- </div>
-</section>
+      <section id="platforms" class="chap">
+        <div class="wrap center">
+          <p class="label" data-t="c5k">Partout</p>
+          <p class="roll-line">
+            <span data-t="c5a">Lisez sur</span>
+            <span class="roll" id="roll"
+              ><span
+                ><b>Windows</b><b>macOS</b><b>Linux</b><b>Android</b><b>iPhone</b
+                ><b data-t="c5web">le navigateur</b></span
+              ></span
+            >
+          </p>
+          <p class="sub2 c" data-t="c5p">
+            Un seul compte : votre page, vos notes et vos collections vous suivent d’un appareil à
+            l’autre.
+          </p>
+          <nav class="plats2">
+            <a href="/download#windows"
+              ><svg class="i"><use href="#i-win" /></svg>Windows</a
+            >
+            <a href="/download#mac"
+              ><svg class="i"><use href="#i-mac" /></svg>macOS</a
+            >
+            <a href="/download#linux"
+              ><svg class="i"><use href="#i-linux" /></svg>Linux</a
+            >
+            <a href="/download#phone"
+              ><svg class="i"><use href="#i-phone" /></svg>Android · iPhone</a
+            >
+            <a href="/app/"
+              ><svg class="i"><use href="#i-web" /></svg><span data-t="pWebT">Navigateur</span></a
+            >
+          </nav>
+        </div>
+      </section>
 
-<!-- VII. auto-hébergement -->
-<section id="selfhost" class="chap">
- <div class="wrap split rev">
-  <div class="txt"><p class="label" data-t="shK">Open source</p>
-   <h2 class="t" data-t="shT2">Hébergez votre propre Novelia.</h2>
-   <p class="sub2" data-t="shP">Le code est libre (licence MIT). Installez le serveur chez vous — un Raspberry Pi suffit — et gardez vos livres et vos notes sur votre propre machine.</p>
-   <ul class="checks"><li><svg class="i"><use href="#i-check"/></svg><span data-t="sh1">Installation en une commande avec Docker</span></li>
-    <li><svg class="i"><use href="#i-check"/></svg><span data-t="sh2">Site, lecteur et applis Windows, macOS et Linux inclus</span></li>
-    <li><svg class="i"><use href="#i-check"/></svg><span data-t="sh3">Vos données ne quittent jamais votre serveur</span></li></ul>
-   <p style="margin-top:26px"><a class="btn pri" href="https://github.com/AsuCracotte/Novelia-selfhosted" target="_blank" rel="noopener"><svg class="i"><use href="#i-gh"/></svg><span data-t="shBtn">Voir le code sur GitHub</span></a></p></div>
-  <div class="frame shbox" data-rv><div class="shhead"><svg class="i"><use href="#i-server"/></svg><span>Terminal</span><button class="shcopy" id="shCopy" data-t="copy">Copier</button></div>
-<pre id="shCmd"><b>$</b> git clone https://github.com/AsuCracotte/Novelia-selfhosted.git
+      <section id="selfhost" class="chap">
+        <div class="wrap split rev">
+          <div class="txt">
+            <p class="label" data-t="shK">Open source</p>
+            <h2 class="t" data-t="shT2">Hébergez votre propre Novelia.</h2>
+            <p class="sub2" data-t="shP">
+              Le code est libre (licence MIT). Installez le serveur chez vous — un Raspberry Pi
+              suffit — et gardez vos livres et vos notes sur votre propre machine.
+            </p>
+            <ul class="checks">
+              <li>
+                <svg class="i"><use href="#i-check" /></svg
+                ><span data-t="sh1">Installation en une commande avec Docker</span>
+              </li>
+              <li>
+                <svg class="i"><use href="#i-check" /></svg
+                ><span data-t="sh2">Site, lecteur et applis Windows, macOS et Linux inclus</span>
+              </li>
+              <li>
+                <svg class="i"><use href="#i-check" /></svg
+                ><span data-t="sh3">Vos données ne quittent jamais votre serveur</span>
+              </li>
+            </ul>
+            <p style="margin-top: 26px">
+              <a
+                class="btn pri"
+                href="https://github.com/AsuCracotte/Novelia-selfhosted"
+                target="_blank"
+                rel="noopener"
+                ><svg class="i"><use href="#i-gh" /></svg
+                ><span data-t="shBtn">Voir le code sur GitHub</span></a
+              >
+            </p>
+          </div>
+          <div class="frame shbox" data-rv>
+            <div class="shhead">
+              <svg class="i"><use href="#i-server" /></svg><span>Terminal</span
+              ><button class="shcopy" id="shCopy" data-t="copy">Copier</button>
+            </div>
+            <pre id="shCmd"><b>$</b> git clone https://github.com/AsuCracotte/Novelia-selfhosted.git
 <b>$</b> cd Novelia-selfhosted/server
 <b>$</b> cp .env.example .env
-<b>$</b> docker compose up -d --build</pre></div>
- </div>
-</section>
+<b>$</b> docker compose up -d --build</pre>
+          </div>
+        </div>
+      </section>
 
-<!-- VIII. questions fréquentes (aussi déclarées aux moteurs de recherche, cf. FAQPage côté serveur) -->
-<section id="faq" class="chap">
- <div class="wrap">
-  <p class="label" data-t="faqK">Questions</p>
-  <h2 class="t" data-t="faqT">Questions fréquentes</h2>
-  <div class="faq">
-   <details><summary data-t="faqQ1">Novelia est-il gratuit ?</summary><p data-t="faqA1">Oui. Novelia est gratuit, sans publicité ni pistage, et son code est libre (licence MIT).</p></details>
-   <details><summary data-t="faqQ2">Comment lire un livre EPUB sur Linux ?</summary><p data-t="faqA2">Installez le paquet .deb de Novelia (Debian, Ubuntu, Mint, Kali…) depuis la page de téléchargement, ou ouvrez Novelia dans votre navigateur, puis glissez vos fichiers EPUB dans la bibliothèque.</p></details>
-   <details><summary data-t="faqQ3">Comment lire des EPUB sur Windows ou sur Mac ?</summary><p data-t="faqA3">Téléchargez l’appli Novelia pour Windows 10 et 11 ou pour macOS (Apple Silicon et Intel). Elle se met à jour toute seule.</p></details>
-   <details><summary data-t="faqQ4">Peut-on lire des EPUB sur Android ou sur iPhone ?</summary><p data-t="faqA4">Oui, sans passer par un store : ouvrez Novelia dans le navigateur du téléphone et ajoutez-le à l’écran d’accueil. Vos livres restent lisibles hors ligne.</p></details>
-   <details><summary data-t="faqQ5">Ma lecture se synchronise-t-elle entre l’ordinateur et le téléphone ?</summary><p data-t="faqA5">Oui. Avec un compte Novelia gratuit, votre page, vos marque-pages, surlignages, post-it et collections vous suivent sur tous vos appareils.</p></details>
-   <details><summary data-t="faqQ6">Novelia peut-il lire mes livres à voix haute ?</summary><p data-t="faqA6">Oui, avec des voix naturelles en français et en anglais : la phrase lue est surlignée et la page tourne toute seule.</p></details>
-   <details><summary data-t="faqQ7">Novelia ouvre-t-il les livres protégés par DRM ?</summary><p data-t="faqA7">Non : Novelia ouvre les EPUB sans DRM, c’est-à-dire les livres du domaine public, ceux vendus sans protection et vos propres manuscrits. Les livres verrouillés (Adobe DRM, Kindle) ne peuvent pas être ouverts.</p></details>
-   <details><summary data-t="faqQ8">Puis-je héberger Novelia moi-même ?</summary><p data-t="faqA8">Oui. Le serveur s’installe en une commande avec Docker, même sur un Raspberry Pi, et vos livres et vos notes restent sur votre machine.</p></details>
-  </div>
- </div>
-</section>
+      <section id="faq" class="chap">
+        <div class="wrap">
+          <p class="label" data-t="faqK">Questions</p>
+          <h2 class="t" data-t="faqT">Questions fréquentes</h2>
+          <div class="faq">
+            <details>
+              <summary data-t="faqQ1">Novelia est-il gratuit ?</summary>
+              <p data-t="faqA1">
+                Oui. Novelia est gratuit, sans publicité ni pistage, et son code est libre (licence
+                MIT).
+              </p>
+            </details>
+            <details>
+              <summary data-t="faqQ2">Comment lire un livre EPUB sur Linux ?</summary>
+              <p data-t="faqA2">
+                Installez le paquet .deb de Novelia (Debian, Ubuntu, Mint, Kali…) depuis la page de
+                téléchargement, ou ouvrez Novelia dans votre navigateur, puis glissez vos fichiers
+                EPUB dans la bibliothèque.
+              </p>
+            </details>
+            <details>
+              <summary data-t="faqQ3">Comment lire des EPUB sur Windows ou sur Mac ?</summary>
+              <p data-t="faqA3">
+                Téléchargez l’appli Novelia pour Windows 10 et 11 ou pour macOS (Apple Silicon et
+                Intel). Elle se met à jour toute seule.
+              </p>
+            </details>
+            <details>
+              <summary data-t="faqQ4">Peut-on lire des EPUB sur Android ou sur iPhone ?</summary>
+              <p data-t="faqA4">
+                Oui, sans passer par un store : ouvrez Novelia dans le navigateur du téléphone et
+                ajoutez-le à l’écran d’accueil. Vos livres restent lisibles hors ligne.
+              </p>
+            </details>
+            <details>
+              <summary data-t="faqQ5">
+                Ma lecture se synchronise-t-elle entre l’ordinateur et le téléphone ?
+              </summary>
+              <p data-t="faqA5">
+                Oui. Avec un compte Novelia gratuit, votre page, vos marque-pages, surlignages,
+                post-it et collections vous suivent sur tous vos appareils.
+              </p>
+            </details>
+            <details>
+              <summary data-t="faqQ6">Novelia peut-il lire mes livres à voix haute ?</summary>
+              <p data-t="faqA6">
+                Oui, avec des voix naturelles en français et en anglais : la phrase lue est
+                surlignée et la page tourne toute seule.
+              </p>
+            </details>
+            <details>
+              <summary data-t="faqQ7">Novelia ouvre-t-il les livres protégés par DRM ?</summary>
+              <p data-t="faqA7">
+                Non : Novelia ouvre les EPUB sans DRM, c’est-à-dire les livres du domaine public,
+                ceux vendus sans protection et vos propres manuscrits. Les livres verrouillés (Adobe
+                DRM, Kindle) ne peuvent pas être ouverts.
+              </p>
+            </details>
+            <details>
+              <summary data-t="faqQ8">Puis-je héberger Novelia moi-même ?</summary>
+              <p data-t="faqA8">
+                Oui. Le serveur s’installe en une commande avec Docker, même sur un Raspberry Pi, et
+                vos livres et vos notes restent sur votre machine.
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
 
-<!-- fin -->
-<section class="fin" id="fin">
- <div class="wrap">
-  <p class="ink fin-w" id="finWord" data-t="finW">Fin.</p>
-  <p class="fin-p" data-rv data-t="finP">…ou plutôt le début de votre prochaine lecture.</p>
-  <div class="ctas" data-rv><a class="btn pri" href="/app/"><span data-t="ctaRead">Commencer à lire</span><svg class="i"><use href="#i-arrow"/></svg></a><a class="btn ghost" href="/download" data-t="ctaDl2">Télécharger</a></div>
- </div>
-</section>
-</main>
+      <section class="fin" id="fin">
+        <div class="wrap">
+          <p class="ink fin-w" id="finWord" data-t="finW">Fin.</p>
+          <p class="fin-p" data-rv data-t="finP">…ou plutôt le début de votre prochaine lecture.</p>
+          <div class="ctas" data-rv>
+            <a class="btn pri" href="/app/"
+              ><span data-t="ctaRead">Commencer à lire</span
+              ><svg class="i"><use href="#i-arrow" /></svg></a
+            ><a class="btn ghost" href="/download" data-t="ctaDl2">Télécharger</a>
+          </div>
+        </div>
+      </section>
+    </main>
 
-<footer><div class="wrap"><a class="logo" href="/" style="font-size:17px;margin:0"><img src="icon.svg" alt="" style="width:24px;height:24px">Novelia</a><span class="sp"></span>
- <a href="/app/" data-t="navOpen">Ouvrir Novelia</a><a href="/download" data-t="navDownload">Télécharger</a><a href="https://github.com/AsuCracotte/Novelia-selfhosted" target="_blank" rel="noopener" data-t="selfLink">Auto-hébergement</a><span>© 2026 Novelia</span></div>
- <div class="wrap"><p class="colophon" data-t="colophon">Composé en Fraunces et Literata. Imprimé nulle part, lisible partout.</p></div></footer>
-<script src="site-i18n.js?v=3.1.0"></script><script src="site.js?v=3.1.0"></script>
-<script src="home.js?v=3.1.0"></script>
-</body></html>
+    <footer>
+      <div class="wrap">
+        <nav>
+          <div>
+            <b>Novelia</b>
+            <a href="/app/" data-t="navOpen">Ouvrir Novelia</a>
+            <a href="/download" data-t="navDownload">Télécharger</a>
+            <a
+              href="https://github.com/AsuCracotte/Novelia-selfhosted"
+              target="_blank"
+              rel="noopener"
+              data-t="selfLink"
+              >Auto-hébergement</a
+            >
+          </div>
+          <div>
+            <b data-t="footLegal">Légal</b>
+            <a href="/conditions" data-t="terms">Conditions d’utilisation</a>
+            <a href="/confidentialite" data-t="privacy">Confidentialité</a>
+            <a href="/cookies" data-t="cookies">Cookies</a>
+            <a href="/cookies" data-consent data-t="cookieManage">Gérer les cookies</a>
+            <a href="/mentions-legales" data-t="notice">Mentions légales</a>
+          </div>
+        </nav>
+        <small>© 2026 Novelia</small>
+      </div>
+    </footer>
+    <script src="site-i18n.js?v=3.3.5"></script>
+    <script src="site.js?v=3.3.5"></script>
+    <script src="consent.js?v=3.3.5"></script>
+    <script src="home.js?v=3.3.5"></script>
+  </body>
+</html>

@@ -1,8 +1,8 @@
 {
-  "name": "folio-desktop",
-  "productName": "Folio",
-  "version": "1.9.0",
-  "description": "Novelia \u2014 desktop app (Windows, macOS) for a self-hosted Novelia server",
+  "name": "novelia-desktop",
+  "productName": "Novelia",
+  "version": "3.0.2",
+  "description": "Novelia — desktop app (Windows, macOS, Linux) for a self-hosted Novelia server",
   "author": "Novelia contributors",
   "license": "MIT",
   "main": "main.js",
@@ -11,15 +11,16 @@
     "start": "electron .",
     "build": "node build.js all",
     "build:win": "node build.js win",
-    "build:mac": "node build.js mac"
+    "build:mac": "node build.js mac",
+    "build:linux": "node build.js linux"
   },
   "devDependencies": {
     "electron": "45.3.4",
     "electron-builder": "26.18.0"
   },
   "build": {
-    "appId": "org.folio.desktop",
-    "productName": "Folio",
+    "appId": "org.novelia.desktop",
+    "productName": "Novelia",
     "copyright": "Novelia",
     "files": [
       "main.js",
@@ -28,6 +29,7 @@
       "config.json",
       "package.json"
     ],
+    "afterPack": "./sign-mac.js",
     "directories": {
       "output": "dist",
       "buildResources": "build"
@@ -51,14 +53,15 @@
           ]
         }
       ],
-      "artifactName": "Folio-Setup-${version}.${ext}"
+      "artifactName": "Novelia-Setup-${version}.${ext}"
     },
     "nsis": {
       "oneClick": false,
       "perMachine": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
-      "shortcutName": "Novelia", "uninstallDisplayName": "Novelia",
+      "shortcutName": "Novelia",
+      "uninstallDisplayName": "Novelia",
       "multiLanguageInstaller": true,
       "installerLanguages": [
         "en_US",
@@ -78,8 +81,40 @@
         }
       ],
       "identity": null,
-      "extendInfo": { "CFBundleDisplayName": "Novelia", "CFBundleName": "Novelia", "NSCameraUsageDescription": "Novelia utilise la caméra pour photographier la tranche de vos livres." },
-      "artifactName": "Folio-${version}-mac-${arch}.${ext}"
+      "extendInfo": {
+        "CFBundleDisplayName": "Novelia",
+        "CFBundleName": "Novelia",
+        "NSCameraUsageDescription": "Novelia utilise la caméra pour photographier la tranche de vos livres."
+      },
+      "artifactName": "Novelia-${version}-mac-${arch}.${ext}"
+    },
+    "linux": {
+      "icon": "build/icons",
+      "executableName": "novelia",
+      "category": "Office",
+      "synopsis": "EPUB reader synced with your Novelia server",
+      "target": [
+        {
+          "target": "deb",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "Novelia-${version}-linux.${ext}",
+      "syncDesktopName": true
+    },
+    "deb": {
+      "packageName": "novelia-reader",
+      "fpm": [
+        "--replaces",
+        "folio-reader",
+        "--conflicts",
+        "folio-reader",
+        "--provides",
+        "folio-reader"
+      ]
     }
-  }
+  },
+  "desktopName": "novelia.desktop"
 }

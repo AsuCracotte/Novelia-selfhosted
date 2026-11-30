@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Novelia</title>
+    <meta name="description" content="Informations légales de Novelia." />
+    <meta name="theme-color" content="#fbfaf7" />
+    <link rel="icon" href="icon.svg" />
+    <link rel="stylesheet" href="/app/fonts/fraunces.css" />
+    <link rel="stylesheet" href="/app/fonts/literata.css" />
+    <link rel="stylesheet" href="/app/fonts/atkinson-hyperlegible.css" />
+    <link rel="stylesheet" href="site.css?v=3.3.5" />
+    <script>
+      (function (r) {
+        try {
+          [localStorage, sessionStorage].forEach(function (s) {
+            Object.keys(s).forEach(function (k) {
+              if (k.indexOf("folio") === 0) {
+                var n = "novelia" + k.slice(5);
+                if (s.getItem(n) === null) s.setItem(n, s.getItem(k));
+                s.removeItem(k);
+              }
+            });
+          });
+        } catch (e) {}
+        r.classList.add("js");
+        try {
+          var l = JSON.parse(localStorage.noveliaSiteLook || "{}");
+          if (l.theme) r.dataset.theme = l.theme;
+          if (l.font) r.dataset.font = l.font;
+          if (l.size) r.style.setProperty("--ts", l.size);
+        } catch (e) {}
+      })(document.documentElement);
+    </script>
+  </head>
+  <body class="dlp legalp">
+    <svg width="0" height="0" style="position: absolute">
+      <defs>
+        <symbol id="i-win" viewBox="0 0 24 24">
+          <rect x="3" y="4" width="18" height="13" rx="2" />
+          <path d="M8 21h8M12 17v4" />
+        </symbol>
+        <symbol id="i-mac" viewBox="0 0 24 24">
+          <rect x="4" y="4" width="16" height="11" rx="2" />
+          <path d="M2 19h20l-2-4H4z" />
+        </symbol>
+        <symbol id="i-linux" viewBox="0 0 24 24">
+          <rect x="3" y="4" width="18" height="16" rx="3" />
+          <path d="m7 9 3 3-3 3M12 15h5" />
+        </symbol>
+        <symbol id="i-phone" viewBox="0 0 24 24">
+          <rect x="6" y="2" width="12" height="20" rx="3" />
+          <path d="M11 18h2" />
+        </symbol>
+        <symbol id="i-web" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
+        </symbol>
+        <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></symbol>
+        <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></symbol>
+      </defs>
+    </svg>
+    <header class="nav">
+      <div class="wrap">
+        <a class="logo" href="/"><img src="icon.svg" alt="" />Novelia</a>
+        <a class="lk" href="/#sommaire" data-t="navToc">Fonctionnalités</a>
+        <a class="lk" href="/download" data-t="navDownload">Télécharger</a>
+        <div class="lang">
+          <button data-l="fr" lang="fr" title="Français">FR</button
+          ><button data-l="en" lang="en" title="English">EN</button>
+        </div>
+        <a class="btn pri sm" href="/app/"
+          ><svg class="i"><use href="#i-arrow" /></svg
+          ><span data-t="navOpen">Ouvrir Novelia</span></a
+        >
+      </div>
+    </header>
+
+    <main class="wrap legal">
+      <header class="dl-hero">
+        <p class="label" data-t="lgK">Informations légales</p>
+        <h1 data-t="lgDocT"></h1>
+        <p class="lead" data-t="lgDocS"></p>
+        <p class="note" data-t="lgUpd"></p>
+      </header>
+      <article class="lg-body" data-th="lgDoc"></article>
+    </main>
+    <footer>
+      <div class="wrap">
+        <nav>
+          <div>
+            <b>Novelia</b>
+            <a href="/app/" data-t="navOpen">Ouvrir Novelia</a>
+            <a href="/download" data-t="navDownload">Télécharger</a>
+            <a
+              href="https://github.com/AsuCracotte/Novelia-selfhosted"
+              target="_blank"
+              rel="noopener"
+              data-t="selfLink"
+              >Auto-hébergement</a
+            >
+          </div>
+          <div>
+            <b data-t="footLegal">Légal</b>
+            <a href="/conditions" data-t="terms">Conditions d’utilisation</a>
+            <a href="/confidentialite" data-t="privacy">Confidentialité</a>
+            <a href="/cookies" data-t="cookies">Cookies</a>
+            <a href="/cookies" data-consent data-t="cookieManage">Gérer les cookies</a>
+            <a href="/mentions-legales" data-t="notice">Mentions légales</a>
+          </div>
+        </nav>
+        <small>© 2026 Novelia</small>
+      </div>
+    </footer>
+    <script src="site-i18n.js?v=3.3.5"></script>
+    <script src="site.js?v=3.3.5"></script>
+    <script src="consent.js?v=3.3.5"></script>
+  </body>
+</html>

@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
-  <!-- grille macOS : le carré occupe ~80 % de la toile -->
-  <rect x="12.5" y="12.5" width="103" height="103" rx="23" fill="#1f1d1b"/>
-  <g transform="translate(64 64) scale(.805) translate(-64 -64)">
-    <path d="M28 41c11-6 25-6 36 3v47c-11-8-25-8-36-3z" fill="#f4efe8"/>
-    <path d="M100 41c-11-6-25-6-36 3v47c11-8 25-8 36-3z" fill="#e3dccf"/>
-    <path d="M73 28h12v34l-6-5-6 5z" fill="#8b7cf0"/>
-  </g>
-</svg>

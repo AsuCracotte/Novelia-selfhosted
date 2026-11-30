@@ -1,28 +1,105 @@
-/* Novelia — panneau « Sommaire & notes » partagé entre le site (PWA) et l'app Linux.
-   Utilise les variables CSS de l'hôte : --bg --fg --ac --acfg --muted --line --soft --surface. */
-window.FolioNotes = (() => {
-  const COLORS = { yellow: "#f6d55c", green: "#7bd88f", blue: "#6cb6ff", pink: "#ff8fb1", orange: "#ffa94d", red: "#ff6b6b", purple: "#b197fc", teal: "#4fd1c5" };
-  // textes en français / anglais ; la langue suit <html lang> (réglée par l'hôte) ou celle du navigateur
-  const TX = {
-    fr: { yellow: "Jaune", green: "Vert", blue: "Bleu", pink: "Rose", orange: "Orange", red: "Rouge", purple: "Violet", teal: "Turquoise", toc: "Sommaire", notes: "Notes",
-      mapTip: "Cliquez pour aller à cet endroit du livre", bm: "Marque-page", here: "Vous êtes ici", start: "Début", end: "Fin",
-      at: "Vous êtes à {p}", empty: "Pas encore de notes", emptyTxt: "Sélectionnez un passage pour le surligner, ou marquez la page avec le ruban.",
-      all: "Tout", bms: "Marque-pages", hls: "Surlignages", exportTip: "Copier tous les surlignages (Markdown)", export: "Exporter",
-      exported: "Surlignages copiés dans le presse-papiers", bookStart: "Début du livre", copyQuote: "Copier la citation",
-      copied: "Citation copiée", delHl: "Supprimer le surlignage", pageAt: "Page à {p}", delBm: "Retirer le marque-page",
-      noToc: "Ce livre n’a pas de sommaire.", q: ["« ", " »"], pts: "Post-it", ptEmpty: "Post-it vide", ptHide: "Masquer sur les pages", ptShow: "Afficher sur les pages" },
-    en: { yellow: "Yellow", green: "Green", blue: "Blue", pink: "Pink", orange: "Orange", red: "Red", purple: "Purple", teal: "Teal", toc: "Contents", notes: "Notes",
-      mapTip: "Click to jump to this point in the book", bm: "Bookmark", here: "You are here", start: "Start", end: "End",
-      at: "You are at {p}", empty: "No notes yet", emptyTxt: "Select a passage to highlight it, or mark the page with the ribbon.",
-      all: "All", bms: "Bookmarks", hls: "Highlights", exportTip: "Copy all highlights (Markdown)", export: "Export",
-      exported: "Highlights copied to the clipboard", bookStart: "Start of the book", copyQuote: "Copy quote",
-      copied: "Quote copied", delHl: "Delete highlight", pageAt: "Page at {p}", delBm: "Remove bookmark",
-      noToc: "This book has no table of contents.", q: ["“", "”"], pts: "Sticky notes", ptEmpty: "Empty sticky note", ptHide: "Hide on the pages", ptShow: "Show on the pages" },
+window.NoveliaNotes = (() => {
+  const COLORS = {
+    yellow: "#f6d55c",
+    green: "#7bd88f",
+    blue: "#6cb6ff",
+    pink: "#ff8fb1",
+    orange: "#ffa94d",
+    red: "#ff6b6b",
+    purple: "#b197fc",
+    teal: "#4fd1c5",
   };
-  const lang = () => (/^fr/i.test(document.documentElement.lang || navigator.language || "") ? "fr" : "en");
-  const T = (k, v = {}) => { const s = TX[lang()][k]; return typeof s === "string" ? s.replace(/\{(\w+)\}/g, (_, x) => v[x]) : s; };
+
+  const TX = {
+    fr: {
+      yellow: "Jaune",
+      green: "Vert",
+      blue: "Bleu",
+      pink: "Rose",
+      orange: "Orange",
+      red: "Rouge",
+      purple: "Violet",
+      teal: "Turquoise",
+      toc: "Sommaire",
+      notes: "Notes",
+      mapTip: "Cliquez pour aller à cet endroit du livre",
+      bm: "Marque-page",
+      here: "Vous êtes ici",
+      start: "Début",
+      end: "Fin",
+      at: "Vous êtes à {p}",
+      empty: "Pas encore de notes",
+      emptyTxt: "Sélectionnez un passage pour le surligner, ou marquez la page avec le ruban.",
+      all: "Tout",
+      bms: "Marque-pages",
+      hls: "Surlignages",
+      exportTip: "Copier tous les surlignages (Markdown)",
+      export: "Exporter",
+      exported: "Surlignages copiés dans le presse-papiers",
+      bookStart: "Début du livre",
+      copyQuote: "Copier la citation",
+      copied: "Citation copiée",
+      delHl: "Supprimer le surlignage",
+      pageAt: "Page à {p}",
+      delBm: "Retirer le marque-page",
+      noToc: "Ce livre n’a pas de sommaire.",
+      q: ["« ", " »"],
+      pts: "Post-it",
+      ptEmpty: "Post-it vide",
+      ptHide: "Masquer sur les pages",
+      ptShow: "Afficher sur les pages",
+    },
+    en: {
+      yellow: "Yellow",
+      green: "Green",
+      blue: "Blue",
+      pink: "Pink",
+      orange: "Orange",
+      red: "Red",
+      purple: "Purple",
+      teal: "Teal",
+      toc: "Contents",
+      notes: "Notes",
+      mapTip: "Click to jump to this point in the book",
+      bm: "Bookmark",
+      here: "You are here",
+      start: "Start",
+      end: "End",
+      at: "You are at {p}",
+      empty: "No notes yet",
+      emptyTxt: "Select a passage to highlight it, or mark the page with the ribbon.",
+      all: "All",
+      bms: "Bookmarks",
+      hls: "Highlights",
+      exportTip: "Copy all highlights (Markdown)",
+      export: "Export",
+      exported: "Highlights copied to the clipboard",
+      bookStart: "Start of the book",
+      copyQuote: "Copy quote",
+      copied: "Quote copied",
+      delHl: "Delete highlight",
+      pageAt: "Page at {p}",
+      delBm: "Remove bookmark",
+      noToc: "This book has no table of contents.",
+      q: ["“", "”"],
+      pts: "Sticky notes",
+      ptEmpty: "Empty sticky note",
+      ptHide: "Hide on the pages",
+      ptShow: "Show on the pages",
+    },
+  };
+  const lang = () =>
+    /^fr/i.test(document.documentElement.lang || navigator.language || "") ? "fr" : "en";
+  const T = (k, v = {}) => {
+    const s = TX[lang()][k];
+    return typeof s === "string" ? s.replace(/\{(\w+)\}/g, (_, x) => v[x]) : s;
+  };
   const NAMES = new Proxy({}, { get: (_, k) => T(k) });
-  const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const esc = (s) =>
+    String(s ?? "").replace(
+      /[&<>"]/g,
+      (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c],
+    );
   const IC = {
     bm: '<path d="M6 3h12v18l-6-4.5L6 21z"/>',
     copy: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',
@@ -33,7 +110,6 @@ window.FolioNotes = (() => {
   };
   const ico = (n, cls = "") => `<svg class="fn-i ${cls}" viewBox="0 0 24 24">${IC[n]}</svg>`;
 
-  // ---------- styles (injectés une seule fois) ----------
   const CSS = `
 .fn-i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .fn-tabs{display:flex;background:var(--soft);border-radius:999px;padding:3px;gap:2px;margin:0 0 14px;
@@ -122,16 +198,33 @@ window.FolioNotes = (() => {
 `;
   function injectCss() {
     if (document.getElementById("fn-css")) return;
-    const s = document.createElement("style"); s.id = "fn-css"; s.textContent = CSS; document.head.appendChild(s);
+    const s = document.createElement("style");
+    s.id = "fn-css";
+    s.textContent = CSS;
+    document.head.appendChild(s);
   }
 
-  // ---------- position d'une note dans le livre ----------
-  const cmp = (a, b) => { try { return new ePub.CFI().compare(a, b); } catch (e) { return 0; } };
-  const spineOf = (cfi) => { try { return new ePub.CFI(cfi).spinePos; } catch (e) { return -1; } };
+  const cmp = (a, b) => {
+    try {
+      return new ePub.CFI().compare(a, b);
+    } catch (e) {
+      return 0;
+    }
+  };
+  const spineOf = (cfi) => {
+    try {
+      return new ePub.CFI(cfi).spinePos;
+    } catch (e) {
+      return -1;
+    }
+  };
   function pctOf(book, cfi) {
     if (!book) return null;
-    try { if (book.locations.total > 0) return book.locations.percentageFromCfi(cfi); } catch (e) {}
-    const n = book.spine.length || 1, i = spineOf(cfi);
+    try {
+      if (book.locations.total > 0) return book.locations.percentageFromCfi(cfi);
+    } catch (e) {}
+    const n = book.spine.length || 1,
+      i = spineOf(cfi);
     return i < 0 ? null : (i + 0.5) / n;
   }
   function chapterOf(toc, idx) {
@@ -142,53 +235,94 @@ window.FolioNotes = (() => {
   const pctTxt = (p) => (p == null ? "" : Math.round(p * 100) + (lang() === "fr" ? " %" : "%"));
   const dateTxt = (t) => {
     if (!t) return "";
-    const d = new Date(t * 1000), now = new Date();
-    return d.toLocaleDateString(lang() === "fr" ? "fr-FR" : "en-GB", d.getFullYear() === now.getFullYear() ? { day: "numeric", month: "short" } : { day: "numeric", month: "short", year: "numeric" });
+    const d = new Date(t * 1000),
+      now = new Date();
+    return d.toLocaleDateString(
+      lang() === "fr" ? "fr-FR" : "en-GB",
+      d.getFullYear() === now.getFullYear()
+        ? { day: "numeric", month: "short" }
+        : { day: "numeric", month: "short", year: "numeric" },
+    );
   };
-  // extrait du texte qui suit un marque-page (mis en cache)
+
   const excerpts = new Map();
   function excerpt(book, cfi) {
-    if (!excerpts.has(cfi)) excerpts.set(cfi, (async () => {
-      try {
-        const r = await book.getRange(cfi), doc = r.startContainer.ownerDocument || r.startContainer;
-        // parcourt les nœuds texte à partir du marque-page ; espace entre deux blocs (titre puis paragraphe…)
-        const B = /^(P|DIV|H[1-6]|LI|BLOCKQUOTE|SECTION|ARTICLE|TD|TH|DT|DD|FIGCAPTION|PRE|HEADER|FOOTER|TR)$/i;
-        const blockOf = (n) => { let e = n.parentNode; while (e && e.nodeType === 1 && !B.test(e.localName || e.nodeName)) e = e.parentNode; return e; };
-        const w = doc.createTreeWalker(doc.body || doc.documentElement, 4);
-        let n = r.startContainer;
-        if (n.nodeType !== 3) { n = n.childNodes[r.startOffset] || n; w.currentNode = n; if (n.nodeType !== 3) n = w.nextNode(); }
-        else w.currentNode = n;
-        let out = "", last = null, first = true;
-        while (n && out.length < 200) {
-          let t = n.nodeValue; if (first && n === r.startContainer) t = t.slice(r.startOffset); first = false;
-          const b = blockOf(n); if (last && b !== last) out += " "; last = b; out += t; n = w.nextNode();
-        }
-        return out.replace(/\s+/g, " ").trim().slice(0, 180);
-      } catch (e) { return ""; }
-    })());
+    if (!excerpts.has(cfi))
+      excerpts.set(
+        cfi,
+        (async () => {
+          try {
+            const r = await book.getRange(cfi),
+              doc = r.startContainer.ownerDocument || r.startContainer;
+
+            const B =
+              /^(P|DIV|H[1-6]|LI|BLOCKQUOTE|SECTION|ARTICLE|TD|TH|DT|DD|FIGCAPTION|PRE|HEADER|FOOTER|TR)$/i;
+            const blockOf = (n) => {
+              let e = n.parentNode;
+              while (e && e.nodeType === 1 && !B.test(e.localName || e.nodeName)) e = e.parentNode;
+              return e;
+            };
+            const w = doc.createTreeWalker(doc.body || doc.documentElement, 4);
+            let n = r.startContainer;
+            if (n.nodeType !== 3) {
+              n = n.childNodes[r.startOffset] || n;
+              w.currentNode = n;
+              if (n.nodeType !== 3) n = w.nextNode();
+            } else w.currentNode = n;
+            let out = "",
+              last = null,
+              first = true;
+            while (n && out.length < 200) {
+              let t = n.nodeValue;
+              if (first && n === r.startContainer) t = t.slice(r.startOffset);
+              first = false;
+              const b = blockOf(n);
+              if (last && b !== last) out += " ";
+              last = b;
+              out += t;
+              n = w.nextNode();
+            }
+            return out.replace(/\s+/g, " ").trim().slice(0, 180);
+          } catch (e) {
+            return "";
+          }
+        })(),
+      );
     return excerpts.get(cfi);
   }
 
-  // ---------- état de l'interface ----------
   let filter = "all";
-  try { filter = localStorage.getItem("fnFilter") || "all"; } catch (e) {}
+  try {
+    filter = localStorage.getItem("fnFilter") || "all";
+  } catch (e) {}
   const open = new Set();
-  const setFilter = (f) => { filter = f; try { localStorage.setItem("fnFilter", f); } catch (e) {} };
+  const setFilter = (f) => {
+    filter = f;
+    try {
+      localStorage.setItem("fnFilter", f);
+    } catch (e) {}
+  };
 
-  function el(html) { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstChild; }
+  function el(html) {
+    const t = document.createElement("template");
+    t.innerHTML = html.trim();
+    return t.content.firstChild;
+  }
 
-  /* o = { book, toc:[{label,href,level,idx}], bookmarks:[{cfi,label,created}], highlights:[{cfi,text,color,created}],
-           cur:{cfi,pct}, tab, go(target), delBm(cfi), delHl(cfi), recolor(cfi,color), copy(text), toast(msg), onTab(tab) } */
   function render(root, o) {
     injectCss();
-    const book = o.book, toc = o.toc || [];
+    const book = o.book,
+      toc = o.toc || [];
     const bms = (o.bookmarks || []).slice().sort((a, b) => cmp(a.cfi, b.cfi));
     const hls = (o.highlights || []).slice().sort((a, b) => cmp(a.cfi, b.cfi));
-    // post-it : rangés et situés par leur accroche dans le texte (at) ; key = leur identifiant
+
     const pts = (o.postits || []).map((n) => ({ ...n, key: n.cfi, cfi: n.at || n.cfi }));
-    const curIdx = o.cur && o.cur.cfi ? spineOf(o.cur.cfi) : -1, curCh = chapterOf(toc, curIdx);
+    const curIdx = o.cur && o.cur.cfi ? spineOf(o.cur.cfi) : -1,
+      curCh = chapterOf(toc, curIdx);
     root.innerHTML = "";
-    const tabs = el(`<div class="fn-tabs"><button data-t="toc">${T("toc")}</button><button data-t="notes">${T("notes")}<b>${bms.length + hls.length + pts.length || ""}</b></button></div>`);
+    const tabs = el(
+      `<div class="fn-tabs"><button data-t="toc">${T("toc")}</button><button data-t="notes">${T("notes")}<b>${bms.length + hls.length + pts.length || ""}</b></button></div>`,
+    );
     tabs.querySelectorAll("button").forEach((b) => {
       b.classList.toggle("on", b.dataset.t === o.tab);
       b.onclick = () => o.onTab && o.onTab(b.dataset.t);
@@ -196,105 +330,221 @@ window.FolioNotes = (() => {
     root.append(tabs);
     if (o.tab === "toc") return renderToc(root, o, toc, curCh, bms, hls);
 
-    // carte du livre
     const map = el(`<div class="fn-map" title="${T("mapTip")}"><div class="rail"></div></div>`);
     const curPct = o.cur && o.cur.pct != null ? o.cur.pct : null;
     if (curPct != null) map.append(el(`<div class="done" style="width:${curPct * 100}%"></div>`));
     const n = book ? book.spine.length || 1 : 1;
-    toc.filter((t) => t.level === 0 && t.idx > 0).forEach((t) => map.append(el(`<div class="ch" style="left:${(t.idx / n) * 100}%"></div>`)));
-    hls.forEach((h) => { const p = pctOf(book, h.cfi); if (p == null) return;
-      const d = el(`<div class="hl" style="left:${p * 100}%;background:${COLORS[h.color] || h.color}"></div>`); d.title = h.text.slice(0, 80);
-      d.onclick = (e) => { e.stopPropagation(); o.go(h.cfi); }; map.append(d); });
-    bms.forEach((b) => { const p = pctOf(book, b.cfi); if (p == null) return;
-      const d = el(`<div class="bm" style="left:${p * 100}%"></div>`); d.title = b.label || T("bm");
-      d.onclick = (e) => { e.stopPropagation(); o.go(b.cfi); }; map.append(d); });
-    if (curPct != null) map.append(el(`<div class="now" style="left:${curPct * 100}%" title="${T("here")}"></div>`));
+    toc
+      .filter((t) => t.level === 0 && t.idx > 0)
+      .forEach((t) => map.append(el(`<div class="ch" style="left:${(t.idx / n) * 100}%"></div>`)));
+    hls.forEach((h) => {
+      const p = pctOf(book, h.cfi);
+      if (p == null) return;
+      const d = el(
+        `<div class="hl" style="left:${p * 100}%;background:${COLORS[h.color] || h.color}"></div>`,
+      );
+      d.title = h.text.slice(0, 80);
+      d.onclick = (e) => {
+        e.stopPropagation();
+        o.go(h.cfi);
+      };
+      map.append(d);
+    });
+    bms.forEach((b) => {
+      const p = pctOf(book, b.cfi);
+      if (p == null) return;
+      const d = el(`<div class="bm" style="left:${p * 100}%"></div>`);
+      d.title = b.label || T("bm");
+      d.onclick = (e) => {
+        e.stopPropagation();
+        o.go(b.cfi);
+      };
+      map.append(d);
+    });
+    if (curPct != null)
+      map.append(el(`<div class="now" style="left:${curPct * 100}%" title="${T("here")}"></div>`));
     map.onclick = (e) => {
-      const r = map.getBoundingClientRect(), p = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+      const r = map.getBoundingClientRect(),
+        p = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
       if (book && book.locations.total > 0) o.go(book.locations.cfiFromPercentage(p));
-      else if (book) { const s = book.spine.get(Math.min(n - 1, Math.floor(p * n))); s && o.go(s.href); }
+      else if (book) {
+        const s = book.spine.get(Math.min(n - 1, Math.floor(p * n)));
+        s && o.go(s.href);
+      }
     };
     root.append(map);
-    root.append(el(`<div class="fn-legend"><span>${T("start")}</span><span>${curPct != null ? T("at", { p: pctTxt(curPct) }) : ""}</span><span>${T("end")}</span></div>`));
+    root.append(
+      el(
+        `<div class="fn-legend"><span>${T("start")}</span><span>${curPct != null ? T("at", { p: pctTxt(curPct) }) : ""}</span><span>${T("end")}</span></div>`,
+      ),
+    );
 
     if (!bms.length && !hls.length && !pts.length) {
-      root.append(el(`<div class="fn-empty">${ico("quote")}<b>${T("empty")}</b><br>${T("emptyTxt")}</div>`));
+      root.append(
+        el(`<div class="fn-empty">${ico("quote")}<b>${T("empty")}</b><br>${T("emptyTxt")}</div>`),
+      );
       return;
     }
-    // filtres
-    const counts = { all: bms.length + hls.length + pts.length, bm: bms.length, hl: hls.length, pt: pts.length };
+
+    const counts = {
+      all: bms.length + hls.length + pts.length,
+      bm: bms.length,
+      hl: hls.length,
+      pt: pts.length,
+    };
     const bar = el(`<div class="fn-filters"></div>`);
-    [["all", T("all")], ["pt", T("pts")], ["bm", T("bms")], ["hl", T("hls")]].forEach(([k, l]) => {
+    [
+      ["all", T("all")],
+      ["pt", T("pts")],
+      ["bm", T("bms")],
+      ["hl", T("hls")],
+    ].forEach(([k, l]) => {
       if (k !== "all" && !counts[k]) return;
-      const b = el(`<button class="fn-chip">${l} <span style="opacity:.6">${counts[k]}</span></button>`);
-      b.classList.toggle("on", filter === k); b.onclick = () => { setFilter(k); render(root, o); }; bar.append(b);
+      const b = el(
+        `<button class="fn-chip">${l} <span style="opacity:.6">${counts[k]}</span></button>`,
+      );
+      b.classList.toggle("on", filter === k);
+      b.onclick = () => {
+        setFilter(k);
+        render(root, o);
+      };
+      bar.append(b);
     });
     Object.keys(COLORS).forEach((c) => {
       if (!hls.some((h) => h.color === c)) return;
-      const b = el(`<button class="fn-chip c" title="${NAMES[c]}"><i style="background:${COLORS[c]}"></i></button>`);
-      b.classList.toggle("on", filter === c); b.onclick = () => { setFilter(filter === c ? "all" : c); render(root, o); }; bar.append(b);
+      const b = el(
+        `<button class="fn-chip c" title="${NAMES[c]}"><i style="background:${COLORS[c]}"></i></button>`,
+      );
+      b.classList.toggle("on", filter === c);
+      b.onclick = () => {
+        setFilter(filter === c ? "all" : c);
+        render(root, o);
+      };
+      bar.append(b);
     });
     bar.append(el(`<span class="fn-sp"></span>`));
     if (pts.length && o.togglePostits) {
-      const hb = el(`<button class="fn-act">${T(o.postitsHidden ? "ptShow" : "ptHide")}</button>`); hb.onclick = () => o.togglePostits(); bar.append(hb);
+      const hb = el(`<button class="fn-act">${T(o.postitsHidden ? "ptShow" : "ptHide")}</button>`);
+      hb.onclick = () => o.togglePostits();
+      bar.append(hb);
     }
     if (hls.length && o.copy) {
-      const ex = el(`<button class="fn-act" title="${T("exportTip")}">${ico("share")}${T("export")}</button>`);
-      ex.onclick = () => o.copy(markdown(o, hls), T("exported")); bar.append(ex);
+      const ex = el(
+        `<button class="fn-act" title="${T("exportTip")}">${ico("share")}${T("export")}</button>`,
+      );
+      ex.onclick = () => o.copy(markdown(o, hls), T("exported"));
+      bar.append(ex);
     }
     root.append(bar);
 
     let items = [];
-    if (filter === "all" || filter === "bm") items = items.concat(bms.map((b) => ({ k: "bm", ...b })));
-    if (filter === "all" || filter === "pt") items = items.concat(pts.map((n) => ({ k: "pt", ...n })));
-    if (filter !== "bm" && filter !== "pt") items = items.concat(hls.filter((h) => filter === "all" || filter === "hl" || h.color === filter).map((h) => ({ k: "hl", ...h })));
-    if (!items.length) { const f = filter; setFilter("all"); if (f !== "all") return render(root, o); }
+    if (filter === "all" || filter === "bm")
+      items = items.concat(bms.map((b) => ({ k: "bm", ...b })));
+    if (filter === "all" || filter === "pt")
+      items = items.concat(pts.map((n) => ({ k: "pt", ...n })));
+    if (filter !== "bm" && filter !== "pt")
+      items = items.concat(
+        hls
+          .filter((h) => filter === "all" || filter === "hl" || h.color === filter)
+          .map((h) => ({ k: "hl", ...h })),
+      );
+    if (!items.length) {
+      const f = filter;
+      setFilter("all");
+      if (f !== "all") return render(root, o);
+    }
     items.sort((a, b) => cmp(a.cfi, b.cfi));
 
     let lastCh;
     items.forEach((it) => {
-      const ch = chapterOf(toc, spineOf(it.cfi)), key = ch ? ch.href : "";
+      const ch = chapterOf(toc, spineOf(it.cfi)),
+        key = ch ? ch.href : "";
       if (key !== lastCh) {
         lastCh = key;
-        const nIn = items.filter((x) => (chapterOf(toc, spineOf(x.cfi)) || {}).href === (ch || {}).href).length;
+        const nIn = items.filter(
+          (x) => (chapterOf(toc, spineOf(x.cfi)) || {}).href === (ch || {}).href,
+        ).length;
         const h = el(`<div class="fn-ch"><span></span><em>${nIn}</em></div>`);
         h.querySelector("span").textContent = ch ? ch.label : T("bookStart");
-        h.classList.toggle("cur", !!(ch && curCh && ch.href === curCh.href)); root.append(h);
+        h.classList.toggle("cur", !!(ch && curCh && ch.href === curCh.href));
+        root.append(h);
       }
       const p = pctOf(book, it.cfi);
       if (it.k === "pt") {
-        const q = el(`<div class="fn-pt" style="background:${(window.FolioPostit && FolioPostit.COLORS[it.color]) || "#fde68a"}"><p></p><small>${pctTxt(p)}${it.updated ? " · " + dateTxt(it.updated) : ""}</small></div>`);
+        const q = el(
+          `<div class="fn-pt" style="background:${(window.NoveliaPostit && NoveliaPostit.COLORS[it.color]) || "#fde68a"}"><p></p><small>${pctTxt(p)}${it.updated ? " · " + dateTxt(it.updated) : ""}</small></div>`,
+        );
         q.querySelector("p").textContent = it.text || ((it.refs || []).length ? "" : T("ptEmpty"));
-        (it.refs || []).forEach((r) => { const h = hls.find((x) => x.cfi === r); if (!h) return;
-          const m = el(`<p class="fn-ptq"></p>`); m.textContent = T("q")[0] + h.text + T("q")[1]; m.style.borderColor = COLORS[h.color] || h.color; q.prepend(m); });
+        (it.refs || []).forEach((r) => {
+          const h = hls.find((x) => x.cfi === r);
+          if (!h) return;
+          const m = el(`<p class="fn-ptq"></p>`);
+          m.textContent = T("q")[0] + h.text + T("q")[1];
+          m.style.borderColor = COLORS[h.color] || h.color;
+          q.prepend(m);
+        });
         q.onclick = () => (o.openPostit ? o.openPostit(it.key, it.cfi) : o.go(it.cfi));
-        root.append(q); return;
+        root.append(q);
+        return;
       }
       if (it.k === "hl") {
         const c = COLORS[it.color] || it.color;
-        const q = el(`<div class="fn-q" style="--c:${c}"><p><mark></mark></p><div class="fn-meta"><span>${pctTxt(p)}${it.created ? " · " + dateTxt(it.created) : ""}</span><span class="fn-sp"></span><span class="fn-dots"></span></div></div>`);
+        const q = el(
+          `<div class="fn-q" style="--c:${c}"><p><mark></mark></p><div class="fn-meta"><span>${pctTxt(p)}${it.created ? " · " + dateTxt(it.created) : ""}</span><span class="fn-sp"></span><span class="fn-dots"></span></div></div>`,
+        );
         q.querySelector("mark").textContent = it.text;
         q.classList.toggle("open", open.has(it.cfi));
         const dots = q.querySelector(".fn-dots");
         Object.entries(COLORS).forEach(([k, v]) => {
-          const d = el(`<button title="${NAMES[k]}" style="background:${v}"></button>`); d.classList.toggle("on", k === it.color);
-          d.onclick = (e) => { e.stopPropagation(); if (k !== it.color) o.recolor(it.cfi, k); }; dots.append(d);
+          const d = el(`<button title="${NAMES[k]}" style="background:${v}"></button>`);
+          d.classList.toggle("on", k === it.color);
+          d.onclick = (e) => {
+            e.stopPropagation();
+            if (k !== it.color) o.recolor(it.cfi, k);
+          };
+          dots.append(d);
         });
         const meta = q.querySelector(".fn-meta");
-        if (o.copy) { const cp = el(`<button class="fn-ib" title="${T("copyQuote")}">${ico("copy")}</button>`);
-          cp.onclick = (e) => { e.stopPropagation(); o.copy(`${T("q")[0]}${it.text}${T("q")[1]}${o.title ? " — " + o.title : ""}`, T("copied")); }; meta.append(cp); }
+        if (o.copy) {
+          const cp = el(`<button class="fn-ib" title="${T("copyQuote")}">${ico("copy")}</button>`);
+          cp.onclick = (e) => {
+            e.stopPropagation();
+            o.copy(
+              `${T("q")[0]}${it.text}${T("q")[1]}${o.title ? " — " + o.title : ""}`,
+              T("copied"),
+            );
+          };
+          meta.append(cp);
+        }
         const rm = el(`<button class="fn-ib" title="${T("delHl")}">${ico("trash")}</button>`);
-        rm.onclick = (e) => { e.stopPropagation(); o.delHl(it.cfi); }; meta.append(rm);
+        rm.onclick = (e) => {
+          e.stopPropagation();
+          o.delHl(it.cfi);
+        };
+        meta.append(rm);
         q.onclick = () => o.go(it.cfi);
-        q.ondblclick = (e) => { e.preventDefault(); open.has(it.cfi) ? open.delete(it.cfi) : open.add(it.cfi); q.classList.toggle("open"); };
+        q.ondblclick = (e) => {
+          e.preventDefault();
+          open.has(it.cfi) ? open.delete(it.cfi) : open.add(it.cfi);
+          q.classList.toggle("open");
+        };
         root.append(q);
       } else {
         const b = el(`<div class="fn-b">${ico("bm")}<div class="tx"><b></b><i></i></div></div>`);
-        b.querySelector("b").textContent = T("pageAt", { p: pctTxt(p) || "?" }) + (it.created ? " · " + dateTxt(it.created) : "");
-        const i = b.querySelector("i"); i.textContent = "…";
-        if (book) excerpt(book, it.cfi).then((t) => { i.textContent = t ? t + "…" : (it.label || ""); });
+        b.querySelector("b").textContent =
+          T("pageAt", { p: pctTxt(p) || "?" }) + (it.created ? " · " + dateTxt(it.created) : "");
+        const i = b.querySelector("i");
+        i.textContent = "…";
+        if (book)
+          excerpt(book, it.cfi).then((t) => {
+            i.textContent = t ? t + "…" : it.label || "";
+          });
         const rm = el(`<button class="fn-ib" title="${T("delBm")}">${ico("trash")}</button>`);
-        rm.onclick = (e) => { e.stopPropagation(); o.delBm(it.cfi); }; b.append(rm);
+        rm.onclick = (e) => {
+          e.stopPropagation();
+          o.delBm(it.cfi);
+        };
+        b.append(rm);
         b.onclick = () => o.go(it.cfi);
         root.append(b);
       }
@@ -302,58 +552,106 @@ window.FolioNotes = (() => {
   }
 
   function renderToc(root, o, toc, curCh, bms, hls) {
-    if (!toc.length) { root.append(el(`<div class="fn-empty">${T("noToc")}</div>`)); return; }
-    // nombre de notes par chapitre (pastilles)
+    if (!toc.length) {
+      root.append(el(`<div class="fn-empty">${T("noToc")}</div>`));
+      return;
+    }
+
     const per = new Map();
-    const add = (cfi, color) => { const ch = chapterOf(toc, spineOf(cfi)); if (!ch) return;
-      const a = per.get(ch.href) || []; a.push(color); per.set(ch.href, a); };
-    bms.forEach((b) => add(b.cfi, "var(--ac)")); hls.forEach((h) => add(h.cfi, COLORS[h.color] || h.color));
+    const add = (cfi, color) => {
+      const ch = chapterOf(toc, spineOf(cfi));
+      if (!ch) return;
+      const a = per.get(ch.href) || [];
+      a.push(color);
+      per.set(ch.href, a);
+    };
+    bms.forEach((b) => add(b.cfi, "var(--ac)"));
+    hls.forEach((h) => add(h.cfi, COLORS[h.color] || h.color));
     const n = o.book ? o.book.spine.length || 1 : 1;
     toc.forEach((t) => {
-      const d = el(`<div class="fn-toc l${Math.min(t.level, 2)}" style="padding-left:${10 + t.level * 18}px"><span></span><span class="n"></span><small></small></div>`);
+      const d = el(
+        `<div class="fn-toc l${Math.min(t.level, 2)}" style="padding-left:${10 + t.level * 18}px"><span></span><span class="n"></span><small></small></div>`,
+      );
       d.querySelector("span").textContent = t.label || "…";
       const dots = per.get(t.href) || [];
-      dots.slice(0, 5).forEach((c) => d.querySelector(".n").append(el(`<i style="background:${c}"></i>`)));
+      dots
+        .slice(0, 5)
+        .forEach((c) => d.querySelector(".n").append(el(`<i style="background:${c}"></i>`)));
       if (t.idx >= 0 && t.level === 0) {
-        const p = o.book && o.book.locations.total > 0 && o.book.spine.get(t.idx)
-          ? safePct(o.book, t.idx) : t.idx / n;
+        const p =
+          o.book && o.book.locations.total > 0 && o.book.spine.get(t.idx)
+            ? safePct(o.book, t.idx)
+            : t.idx / n;
         d.querySelector("small").textContent = p == null ? "" : pctTxt(p);
       }
       d.classList.toggle("cur", !!(curCh && t.href === curCh.href));
       d.onclick = () => o.go(t.href);
       root.append(d);
     });
-    setTimeout(() => { const c = root.querySelector(".fn-toc.cur"); c && c.scrollIntoView({ block: "center" }); }, 30);
+    setTimeout(() => {
+      const c = root.querySelector(".fn-toc.cur");
+      c && c.scrollIntoView({ block: "center" });
+    }, 30);
   }
   function safePct(book, idx) {
-    try { const s = book.spine.get(idx); return book.locations.percentageFromCfi(`epubcfi(${s.cfiBase}!/4/1:0)`); } catch (e) { return null; }
+    try {
+      const s = book.spine.get(idx);
+      return book.locations.percentageFromCfi(`epubcfi(${s.cfiBase}!/4/1:0)`);
+    } catch (e) {
+      return null;
+    }
   }
 
   function markdown(o, hls) {
-    const toc = o.toc || []; let out = `# ${o.title || T("hls")}\n`, last;
-    hls.forEach((h) => { const ch = chapterOf(toc, spineOf(h.cfi));
-      if (ch && ch.href !== last) { last = ch.href; out += `\n## ${ch.label}\n`; }
-      out += `\n> ${h.text.replace(/\n+/g, "\n> ")}\n`; });
+    const toc = o.toc || [];
+    let out = `# ${o.title || T("hls")}\n`,
+      last;
+    hls.forEach((h) => {
+      const ch = chapterOf(toc, spineOf(h.cfi));
+      if (ch && ch.href !== last) {
+        last = ch.href;
+        out += `\n## ${ch.label}\n`;
+      }
+      out += `\n> ${h.text.replace(/\n+/g, "\n> ")}\n`;
+    });
     return out;
   }
 
-  // repères dans la barre de progression ; renvoie une fonction de mise à jour de la progression
   function track(host, o) {
     injectCss();
-    host.classList.add("fn-track"); host.innerHTML = `<div class="rail"><i></i></div><div class="tip"></div>`;
+    host.classList.add("fn-track");
+    host.innerHTML = `<div class="rail"><i></i></div><div class="tip"></div>`;
     const book = o.book;
-    (o.highlights || []).forEach((h) => { const p = pctOf(book, h.cfi); if (p != null) host.append(el(`<div class="m" style="left:${p * 100}%;background:${COLORS[h.color] || h.color}"></div>`)); });
-    (o.bookmarks || []).forEach((b) => { const p = pctOf(book, b.cfi); if (p != null) host.append(el(`<div class="m b" style="left:${p * 100}%"></div>`)); });
+    (o.highlights || []).forEach((h) => {
+      const p = pctOf(book, h.cfi);
+      if (p != null)
+        host.append(
+          el(
+            `<div class="m" style="left:${p * 100}%;background:${COLORS[h.color] || h.color}"></div>`,
+          ),
+        );
+    });
+    (o.bookmarks || []).forEach((b) => {
+      const p = pctOf(book, b.cfi);
+      if (p != null) host.append(el(`<div class="m b" style="left:${p * 100}%"></div>`));
+    });
     const tip = host.querySelector(".tip");
-    host.onmousemove = (e) => { const r = host.getBoundingClientRect(), p = (e.clientX - r.left) / r.width;
-      tip.style.left = p * 100 + "%"; tip.textContent = pctTxt(p); };
+    host.onmousemove = (e) => {
+      const r = host.getBoundingClientRect(),
+        p = (e.clientX - r.left) / r.width;
+      tip.style.left = p * 100 + "%";
+      tip.textContent = pctTxt(p);
+    };
     host.onclick = (e) => {
       if (!book || !(book.locations.total > 0)) return;
-      const r = host.getBoundingClientRect(), p = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+      const r = host.getBoundingClientRect(),
+        p = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
       o.go(book.locations.cfiFromPercentage(p));
     };
     const bar = host.querySelector(".rail i");
-    return (pct) => { bar.style.width = pct == null ? "0" : pct * 100 + "%"; };
+    return (pct) => {
+      bar.style.width = pct == null ? "0" : pct * 100 + "%";
+    };
   }
 
   return { render, track, COLORS, pctOf, injectCss };

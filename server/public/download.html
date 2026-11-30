@@ -1,77 +1,324 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Télécharger Novelia</title>
-<meta name="description" content="Téléchargez Novelia pour Windows, macOS et Linux, ou installez-le sur votre téléphone.">
-<meta name="theme-color" content="#fbfaf7"><link rel="icon" href="icon.svg"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,100..900,0..100,0..1;1,9..144,100..900,0..100,0..1&family=Literata:ital,opsz,wght@0,7..72,300..700;1,7..72,300..700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
-<link rel="stylesheet" href="site.css?v=3.1.0">
-<script>(function(r){r.classList.add("js");try{var l=JSON.parse(localStorage.folioSiteLook||"{}");if(l.theme)r.dataset.theme=l.theme;if(l.font)r.dataset.font=l.font;if(l.size)r.style.setProperty("--ts",l.size)}catch(e){}})(document.documentElement)</script>
-</head><body class="dlp">
-<svg width="0" height="0" style="position:absolute"><defs>
-<symbol id="i-win" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
-<symbol id="i-mac" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="11" rx="2"/><path d="M2 19h20l-2-4H4z"/></symbol>
-<symbol id="i-linux" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m7 9 3 3-3 3M12 15h5"/></symbol>
-<symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></symbol>
-<symbol id="i-web" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
-<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
-<symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
-</defs></svg>
-<header class="nav"><div class="wrap">
- <a class="logo" href="/"><img src="icon.svg" alt="">Novelia</a>
- <a class="lk" href="/#sommaire" data-t="navToc">Fonctionnalités</a>
- <a class="lk" href="/download" aria-current="page" data-t="navDownload">Télécharger</a>
- <div class="lang"><button data-l="fr">FR</button><button data-l="en">EN</button></div>
- <a class="btn pri sm" href="/app/"><svg class="i"><use href="#i-arrow"/></svg><span data-t="navOpen">Ouvrir Novelia</span></a>
-</div></header>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Télécharger Novelia</title>
+    <meta
+      name="description"
+      content="Téléchargez Novelia pour Windows, macOS, Linux et Android, ou installez-le sur votre téléphone."
+    />
+    <meta name="theme-color" content="#fbfaf7" />
+    <link rel="icon" href="icon.svg" />
+    <link rel="stylesheet" href="/app/fonts/fraunces.css" />
+    <link rel="stylesheet" href="/app/fonts/literata.css" />
+    <link rel="stylesheet" href="/app/fonts/atkinson-hyperlegible.css" />
+    <link rel="stylesheet" href="site.css?v=3.3.5" />
+    <script>
+      (function (r) {
+        try {
+          [localStorage, sessionStorage].forEach(function (s) {
+            Object.keys(s).forEach(function (k) {
+              if (k.indexOf("folio") === 0) {
+                var n = "novelia" + k.slice(5);
+                if (s.getItem(n) === null) s.setItem(n, s.getItem(k));
+                s.removeItem(k);
+              }
+            });
+          });
+        } catch (e) {}
+        r.classList.add("js");
+        try {
+          var l = JSON.parse(localStorage.noveliaSiteLook || "{}");
+          if (l.theme) r.dataset.theme = l.theme;
+          if (l.font) r.dataset.font = l.font;
+          if (l.size) r.style.setProperty("--ts", l.size);
+        } catch (e) {}
+      })(document.documentElement);
+    </script>
+  </head>
+  <body class="dlp">
+    <svg width="0" height="0" style="position: absolute">
+      <defs>
+        <symbol id="i-win" viewBox="0 0 24 24">
+          <rect x="3" y="4" width="18" height="13" rx="2" />
+          <path d="M8 21h8M12 17v4" />
+        </symbol>
+        <symbol id="i-mac" viewBox="0 0 24 24">
+          <rect x="4" y="4" width="16" height="11" rx="2" />
+          <path d="M2 19h20l-2-4H4z" />
+        </symbol>
+        <symbol id="i-linux" viewBox="0 0 24 24">
+          <rect x="3" y="4" width="18" height="16" rx="3" />
+          <path d="m7 9 3 3-3 3M12 15h5" />
+        </symbol>
+        <symbol id="i-phone" viewBox="0 0 24 24">
+          <rect x="6" y="2" width="12" height="20" rx="3" />
+          <path d="M11 18h2" />
+        </symbol>
+        <symbol id="i-web" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
+        </symbol>
+        <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></symbol>
+        <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></symbol>
+      </defs>
+    </svg>
+    <header class="nav">
+      <div class="wrap">
+        <a class="logo" href="/"><img src="icon.svg" alt="" />Novelia</a>
+        <a class="lk" href="/#sommaire" data-t="navToc">Fonctionnalités</a>
+        <a class="lk" href="/download" aria-current="page" data-t="navDownload">Télécharger</a>
+        <div class="lang">
+          <button data-l="fr" lang="fr" title="Français">FR</button
+          ><button data-l="en" lang="en" title="English">EN</button>
+        </div>
+        <a class="btn pri sm" href="/app/"
+          ><svg class="i"><use href="#i-arrow" /></svg
+          ><span data-t="navOpen">Ouvrir Novelia</span></a
+        >
+      </div>
+    </header>
 
-<main class="wrap">
- <header class="dl-hero">
-  <p class="label" data-t="dlK">Téléchargement</p>
-  <h1 data-t="dlT">Novelia sur votre appareil</h1>
-  <p class="lead" data-t="dlS">Les applis utilisent le même compte que le site : connectez-vous et retrouvez vos livres, vos notes et vos collections.</p>
-  <div class="rec" id="rec" hidden><div class="big"><svg class="i"><use id="recIc" href="#i-win"/></svg></div>
-   <div class="tx"><h3 id="recT"></h3><p id="recP"></p></div>
-   <div class="go"><a class="btn pri" id="recBtn" href="#"><svg class="i"><use href="#i-dl"/></svg><span id="recL"></span></a><div class="meta" id="recM"></div></div></div>
- </header>
+    <main class="wrap">
+      <header class="dl-hero">
+        <p class="label" data-t="dlK">Téléchargement</p>
+        <h1 data-t="dlT">Novelia sur votre appareil</h1>
+        <p class="lead" data-t="dlS">
+          Les applis utilisent le même compte que le site : connectez-vous et retrouvez vos livres,
+          vos notes et vos collections.
+        </p>
+        <div class="rec" id="rec" hidden>
+          <div class="big">
+            <svg class="i"><use id="recIc" href="#i-win" /></svg>
+          </div>
+          <div class="tx">
+            <h3 id="recT"></h3>
+            <p id="recP"></p>
+          </div>
+          <div class="go">
+            <a class="btn pri" id="recBtn" href="#"
+              ><svg class="i"><use href="#i-dl" /></svg><span id="recL"></span
+            ></a>
+            <div class="meta" id="recM"></div>
+          </div>
+        </div>
+      </header>
 
- <section class="dl-list">
-  <article class="dl" id="windows" data-os="win"><div class="hd"><svg class="i"><use href="#i-win"/></svg><div><h3>Windows</h3><span data-t="winReq">Windows 10 et 11, 64 bits</span></div></div>
-   <div class="body"><div class="acts" data-files="win"></div>
-   <details><summary data-t="howInstall">Comment installer</summary><ol>
-    <li data-t="win1">Lancez le fichier téléchargé.</li>
-    <li data-th="win2">Si Windows affiche « Windows a protégé votre ordinateur », cliquez sur <b>Informations complémentaires</b> puis <b>Exécuter quand même</b> (l’appli n’est pas encore signée).</li>
-    <li data-t="win3">Choisissez le dossier d’installation, puis ouvrez Novelia depuis le menu Démarrer.</li></ol></details></div></article>
+      <section class="dl-list">
+        <article class="dl" id="windows" data-os="win">
+          <div class="hd">
+            <svg class="i"><use href="#i-win" /></svg>
+            <div>
+              <h3>Windows</h3>
+              <span data-t="winReq">Windows 10 et 11, 64 bits</span>
+            </div>
+          </div>
+          <div class="body">
+            <div class="acts" data-files="win"></div>
+            <details>
+              <summary data-t="howInstall">Comment installer</summary>
+              <ol>
+                <li data-t="win1">Lancez le fichier téléchargé.</li>
+                <li data-th="win2">
+                  Si Windows affiche « Windows a protégé votre ordinateur », cliquez sur
+                  <b>Informations complémentaires</b> puis <b>Exécuter quand même</b> (l’appli n’est
+                  pas encore signée).
+                </li>
+                <li data-t="win3">
+                  Choisissez le dossier d’installation, puis ouvrez Novelia depuis le menu Démarrer.
+                </li>
+              </ol>
+            </details>
+          </div>
+        </article>
 
-  <article class="dl" id="mac" data-os="mac"><div class="hd"><svg class="i"><use href="#i-mac"/></svg><div><h3>macOS</h3><span data-t="macReq">macOS 13 Ventura ou plus récent</span></div></div>
-   <div class="body"><div class="acts" data-files="mac"></div>
-   <details><summary data-t="howInstall">Comment installer</summary><ol>
-    <li data-th="mac0">Choisissez <b>Apple Silicon</b> pour un Mac M1, M2, M3 ou plus récent, <b>Intel</b> pour un Mac plus ancien (menu Pomme › À propos de ce Mac).</li>
-    <li data-th="mac1">Ouvrez le fichier .zip et glissez <b>Novelia</b> dans le dossier <b>Applications</b>.</li>
-    <li data-t="mac2">L’appli n’est pas encore signée par Apple : avant la première ouverture, collez ces deux commandes dans le Terminal.</li></ol>
-    <pre>xattr -cr /Applications/Folio.app
-codesign --force --deep --sign - /Applications/Folio.app</pre></details></div></article>
+        <article class="dl" id="mac" data-os="mac">
+          <div class="hd">
+            <svg class="i"><use href="#i-mac" /></svg>
+            <div>
+              <h3>macOS</h3>
+              <span data-t="macReq">macOS 13 Ventura ou plus récent</span>
+            </div>
+          </div>
+          <div class="body">
+            <div class="acts" data-files="mac"></div>
+            <details>
+              <summary data-t="howInstall">Comment installer</summary>
+              <ol>
+                <li data-th="mac0">
+                  Choisissez <b>Apple Silicon</b> pour un Mac M1, M2, M3 ou plus récent,
+                  <b>Intel</b> pour un Mac plus ancien (menu Pomme › À propos de ce Mac).
+                </li>
+                <li data-th="mac1">
+                  Ouvrez le fichier .zip et glissez <b>Novelia</b> dans le dossier
+                  <b>Applications</b>.
+                </li>
+                <li data-th="mac2">
+                  Ouvrez Novelia. La première fois, macOS indique qu’il ne peut pas vérifier l’appli
+                  : ouvrez <b>Réglages Système › Confidentialité et sécurité</b>, puis cliquez sur
+                  <b>Ouvrir quand même</b>. C’est tout, une seule fois.
+                </li>
+              </ol>
+              <p class="meta" data-th="mac3">
+                Sans rien installer : ouvrez <a href="/app/">l’appli web</a> dans
+                Safari, puis menu <b>Fichier › Ajouter au Dock</b> (macOS 14 ou plus récent).
+              </p>
+            </details>
+          </div>
+        </article>
 
-  <article class="dl" id="linux" data-os="linux"><div class="hd"><svg class="i"><use href="#i-linux"/></svg><div><h3>Linux</h3><span data-t="linReq">Debian, Ubuntu, Mint, Kali… (paquet .deb, GTK 4)</span></div></div>
-   <div class="body"><div class="acts" data-files="linux"></div>
-   <details><summary data-t="howInstall">Comment installer</summary><ol>
-    <li data-t="lin1">Installez le paquet téléchargé avec apt (les dépendances sont ajoutées automatiquement) :</li></ol>
-    <pre id="aptCmd">sudo apt install ./Folio-linux.deb</pre>
-    <ol start="2"><li data-t="lin2">Ouvrez Novelia depuis le menu des applications.</li></ol></details></div></article>
+        <article class="dl" id="linux" data-os="linux">
+          <div class="hd">
+            <svg class="i"><use href="#i-linux" /></svg>
+            <div>
+              <h3>Linux</h3>
+              <span data-t="linReq">Debian, Ubuntu, Mint, Kali… (paquet .deb, 64 bits)</span>
+            </div>
+          </div>
+          <div class="body">
+            <div class="acts" data-files="linux"></div>
+            <details>
+              <summary data-t="howInstall">Comment installer</summary>
+              <ol>
+                <li data-t="lin1">
+                  Installez le paquet téléchargé avec apt (les dépendances sont ajoutées
+                  automatiquement) :
+                </li>
+              </ol>
+              <pre id="aptCmd">sudo apt install ./Novelia-linux.deb</pre>
+              <ol start="2">
+                <li data-t="lin2">Ouvrez Novelia depuis le menu des applications.</li>
+              </ol>
+            </details>
+          </div>
+        </article>
 
-  <article class="dl" id="phone" data-os="phone"><div class="hd"><svg class="i"><use href="#i-phone"/></svg><div><h3 data-t="phT">Android et iPhone</h3><span data-t="phReq">Depuis le navigateur, sans store</span></div></div>
-   <div class="body"><div class="acts"><a class="btn pri" href="/app/"><svg class="i"><use href="#i-arrow"/></svg><span data-t="navOpen">Ouvrir Novelia</span></a></div>
-   <details open><summary data-t="howInstall">Comment installer</summary><ol>
-    <li data-th="ph1"><b>Android (Chrome)</b> : ouvrez Novelia, menu ⋮ › <b>Installer l’application</b> (ou « Ajouter à l’écran d’accueil »).</li>
-    <li data-th="ph2"><b>iPhone / iPad (Safari)</b> : ouvrez Novelia, bouton Partager › <b>Sur l’écran d’accueil</b>.</li>
-    <li data-t="ph3">Novelia s’ouvre alors en plein écran, comme une appli, et fonctionne hors ligne.</li></ol></details></div></article>
- </section>
- <p class="note" id="vers"></p>
- <p class="note"><span data-t="selfNote">Vous préférez votre propre serveur ?</span> <a href="https://github.com/AsuCracotte/Novelia-selfhosted" target="_blank" rel="noopener" data-t="selfNoteLink">Novelia est open source et auto-hébergeable</a>.</p>
- <p class="note" data-t="srcNote">Pas envie d’installer quoi que ce soit ? Novelia fonctionne aussi directement dans le navigateur.</p>
-</main>
-<footer><div class="wrap"><a class="logo" href="/" style="font-size:17px;margin:0"><img src="icon.svg" alt="" style="width:24px;height:24px">Novelia</a><span class="sp"></span>
- <a href="/app/" data-t="navOpen">Ouvrir Novelia</a><a href="/" data-t="home">Accueil</a><a href="https://github.com/AsuCracotte/Novelia-selfhosted" target="_blank" rel="noopener" data-t="selfLink">Auto-hébergement</a><span>© 2026 Novelia</span></div>
- <div class="wrap"><p class="colophon" data-t="colophon">Composé en Fraunces et Literata. Imprimé nulle part, lisible partout.</p></div></footer>
-<script src="site-i18n.js?v=3.1.0"></script><script src="site.js?v=3.1.0"></script>
-</body></html>
+        <article class="dl" id="android" data-os="android">
+          <div class="hd">
+            <svg class="i"><use href="#i-phone" /></svg>
+            <div>
+              <h3 data-t="apkT">Android (APK)</h3>
+              <span data-t="apkReq">Android 8 ou plus récent, avec le widget étagère</span>
+            </div>
+          </div>
+          <div class="body">
+            <div class="acts" data-files="apk"></div>
+            <details>
+              <summary data-t="howInstall">Comment installer</summary>
+              <ol>
+                <li data-t="apk1">Téléchargez le fichier .apk depuis votre téléphone.</li>
+                <li data-th="apk2">
+                  Ouvrez-le depuis la notification ou l’appli <b>Fichiers</b>. Android affiche «
+                  Pour votre sécurité, votre téléphone n’est pas autorisé à installer des applis
+                  inconnues » : touchez <b>Paramètres</b>, puis activez
+                  <b>Autoriser cette source</b>.
+                </li>
+                <li data-th="apk3">
+                  Sinon, à l’avance :
+                  <b
+                    >Paramètres › Applis › Accès spécial des applis › Installer des applis
+                    inconnues</b
+                  >, choisissez votre navigateur (Chrome…) ou Fichiers et activez
+                  <b>Autoriser cette source</b>.
+                </li>
+                <li data-th="apk4">
+                  Revenez en arrière et touchez <b>Installer</b>. Si Play Protect avertit que
+                  l’appli est inconnue, touchez <b>Plus de détails › Installer quand même</b>.
+                </li>
+                <li data-th="apk5">
+                  Ouvrez Novelia et connectez-vous. Pour le widget : appui long sur l’écran
+                  d’accueil › <b>Widgets</b> › <b>Novelia</b>, puis appui long sur le widget pour le
+                  redimensionner.
+                </li>
+              </ol>
+              <p class="meta" data-t="apk6">
+                Vous pouvez ensuite désactiver « Autoriser cette source ». Les mises à jour se font
+                en téléchargeant la nouvelle version.
+              </p>
+            </details>
+          </div>
+        </article>
+
+        <article class="dl" id="phone" data-os="phone">
+          <div class="hd">
+            <svg class="i"><use href="#i-phone" /></svg>
+            <div>
+              <h3 data-t="phT">Appli web (Android et iPhone)</h3>
+              <span data-t="phReq">Depuis le navigateur, sans store</span>
+            </div>
+          </div>
+          <div class="body">
+            <div class="acts">
+              <a class="btn pri" href="/app/"
+                ><svg class="i"><use href="#i-arrow" /></svg
+                ><span data-t="navOpen">Ouvrir Novelia</span></a
+              >
+            </div>
+            <details open>
+              <summary data-t="howInstall">Comment installer</summary>
+              <ol>
+                <li data-th="ph1">
+                  <b>Android (Chrome)</b> : ouvrez Novelia, menu ⋮ ›
+                  <b>Installer l’application</b> (ou « Ajouter à l’écran d’accueil »).
+                </li>
+                <li data-th="ph2">
+                  <b>iPhone / iPad (Safari)</b> : ouvrez Novelia, bouton Partager ›
+                  <b>Sur l’écran d’accueil</b>.
+                </li>
+                <li data-t="ph3">
+                  Novelia s’ouvre alors en plein écran, comme une appli, et fonctionne hors ligne.
+                </li>
+              </ol>
+            </details>
+          </div>
+        </article>
+      </section>
+      <p class="note" id="vers"></p>
+      <p class="note">
+        <span data-t="selfNote">Vous préférez votre propre serveur ?</span>
+        <a
+          href="https://github.com/AsuCracotte/Novelia-selfhosted"
+          target="_blank"
+          rel="noopener"
+          data-t="selfNoteLink"
+          >Novelia est open source et auto-hébergeable</a
+        >.
+      </p>
+      <p class="note" data-t="srcNote">
+        Pas envie d’installer quoi que ce soit ? Novelia fonctionne aussi directement dans le
+        navigateur.
+      </p>
+    </main>
+    <footer>
+      <div class="wrap">
+        <nav>
+          <div>
+            <b>Novelia</b>
+            <a href="/app/" data-t="navOpen">Ouvrir Novelia</a>
+            <a href="/download" data-t="navDownload">Télécharger</a>
+            <a
+              href="https://github.com/AsuCracotte/Novelia-selfhosted"
+              target="_blank"
+              rel="noopener"
+              data-t="selfLink"
+              >Auto-hébergement</a
+            >
+          </div>
+          <div>
+            <b data-t="footLegal">Légal</b>
+            <a href="/conditions" data-t="terms">Conditions d’utilisation</a>
+            <a href="/confidentialite" data-t="privacy">Confidentialité</a>
+            <a href="/cookies" data-t="cookies">Cookies</a>
+            <a href="/cookies" data-consent data-t="cookieManage">Gérer les cookies</a>
+            <a href="/mentions-legales" data-t="notice">Mentions légales</a>
+          </div>
+        </nav>
+        <small>© 2026 Novelia</small>
+      </div>
+    </footer>
+    <script src="site-i18n.js?v=3.3.5"></script>
+    <script src="site.js?v=3.3.5"></script>
+    <script src="consent.js?v=3.3.5"></script>
+  </body>
+</html>

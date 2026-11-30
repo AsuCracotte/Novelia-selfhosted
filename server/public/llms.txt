@@ -1,0 +1,23 @@
+# Novelia
+
+> Novelia is a free, ad-free EPUB e-book reader with an optional account that syncs books, reading position, highlights and notes across devices. Web app, Windows, macOS and Linux apps. Free software (MIT). No ads, no analytics, no cookies.
+
+Pages are available in French (default) and English (add `?lang=en`). They render without JavaScript.
+
+## Pages
+
+- [Home](/): features and screenshots
+- [Download](/download): desktop apps for Windows, macOS and Linux
+- [Web app](/app/): the reader itself (requires JavaScript)
+
+## Legal
+
+- [Terms of use](/conditions)
+- [Privacy policy](/confidentialite)
+- [Cookies and local storage](/cookies)
+- [Legal notice](/mentions-legales)
+
+## Optional
+
+- [Self-hosted server source code](https://github.com/AsuCracotte/Novelia-selfhosted)
+- Contact: contact@example.org

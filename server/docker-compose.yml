@@ -1,8 +1,10 @@
-# Folio — self-hosted server. Settings live in .env (copy .env.example).
+# Novelia — self-hosted server. Settings live in .env (copy .env.example first).
 #   docker compose up -d --build                      → server on http://127.0.0.1:8787
 #   docker compose --profile tunnel up -d --build     → same, published through a Cloudflare Tunnel
+#   docker compose logs -f novelia                    → follow the logs (emails appear here without SMTP)
+#   git pull && docker compose up -d --build          → update; database migrations run on start
 services:
-  folio:
+  novelia:
     build: .
     restart: unless-stopped
     ports: ["127.0.0.1:${PORT:-8787}:8787"]   # local only: put a reverse proxy or the tunnel in front
@@ -12,7 +14,8 @@ services:
     env_file: [.env]
     environment:
       DOWNLOADS_DIR: /downloads
-    # hardening
+      PORT: 8787                     # port inside the container; change PORT in .env instead
+    # hardening: no root, read-only system, no extra privileges
     user: "1000:1000"
     read_only: true
     tmpfs: ["/tmp:size=64m"]
@@ -20,8 +23,7 @@ services:
     security_opt: ["no-new-privileges:true"]
     mem_limit: 768m
     pids_limit: 200
-
-  # Optional: expose Folio on the internet without opening a port (needs TUNNEL_TOKEN in .env)
+  # Optional: expose Novelia on the internet without opening a port (needs TUNNEL_TOKEN in .env)
   tunnel:
     image: cloudflare/cloudflared:latest
     profiles: [tunnel]
@@ -34,4 +36,4 @@ services:
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     mem_limit: 128m
-    depends_on: [folio]
+    depends_on: [novelia]

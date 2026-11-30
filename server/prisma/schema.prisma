@@ -9,33 +9,35 @@ datasource db {
 }
 
 model User {
-  id        String      @id @default(cuid())
-  email     String      @unique
-  emailKey  String?     @unique   // forme canonique : empêche les doublons via alias
-  salt      String
-  hash      String
-  createdAt DateTime    @default(now())
-  settings        String @default("{}")
-  settingsUpdated Float  @default(0)
-  name            String @default("")
-  avatarUpdated   Float  @default(0)
-  // sécurité
-  emailVerified   Boolean @default(false)
-  mfaSecret       String  @default("")   // secret TOTP chiffré (AES-256-GCM), vide = pas de 2FA
-  mfaEnabled      Boolean @default(false)
-  mfaLastStep     Int     @default(0)    // anti-rejeu : dernier pas TOTP accepté
-  pwChanged       Float   @default(0)
-  collections     String  @default("[]")   // [{id,name,books:[hash],created,updated,deleted}]
-  lang            String  @default("")     // langue des mails (fr / en)
-  shelf           String  @default("[]")   // étagère : [{id,kind,title,author,spine,created,updated,deleted}]
-  sessions  Session[]
-  books     BookState[]
-  drafts    Draft[]
-  recovery  RecoveryCode[]
-  tokens    EmailToken[]
+  id              String         @id @default(cuid())
+  email           String         @unique
+  emailKey        String?        @unique
+  salt            String
+  hash            String
+  createdAt       DateTime       @default(now())
+  settings        String         @default("{}")
+  settingsUpdated Float          @default(0)
+  name            String         @default("")
+  avatarUpdated   Float          @default(0)
+  emailVerified   Boolean        @default(false)
+  mfaSecret       String         @default("")
+  mfaEnabled      Boolean        @default(false)
+  mfaLastStep     Int            @default(0)
+  pwChanged       Float          @default(0)
+  collections     String         @default("[]")
+  lang            String         @default("")
+  shelf           String         @default("[]")
+  stats           String         @default("{}")
+  sessions        Session[]
+  books           BookState[]
+  drafts          Draft[]
+  recovery        RecoveryCode[]
+  tokens          EmailToken[]
+  shares          Share[]
+  passkeys        Passkey[]
+  totpApps        TotpApp[]
 }
 
-// Jetons de session : seul le SHA-256 est stocké
 model Session {
   id        String @id @default(cuid())
   tokenHash String @unique
@@ -44,11 +46,11 @@ model Session {
   lastSeen  Float
   expiresAt Float
   ip        String @default("")
-  device    String @default("")
-  user      User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  device    String  @default("")
+  remember  Boolean @default(true)
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
-// Codes de secours 2FA (usage unique, hachés)
 model RecoveryCode {
   id     String @id @default(cuid())
   userId String
@@ -57,7 +59,6 @@ model RecoveryCode {
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
-// Liens envoyés par mail : confirmation d'adresse / réinitialisation du mot de passe
 model EmailToken {
   id        String @id @default(cuid())
   userId    String
@@ -69,34 +70,73 @@ model EmailToken {
 }
 
 model BookState {
-  userId     String
-  hash       String
-  title      String   @default("")
-  author     String   @default("")
-  cfi        String   @default("")
-  progress   Float    @default(0)
-  posUpdated Float    @default(0)
-  removed    Float?
-  bookmarks  String   @default("[]")
-  postits    String   @default("[]")
-  highlights String   @default("[]")
-  coverUpdated Float  @default(0)        // couverture choisie par l'utilisateur (le plus récent gagne)
-  nameTitle    String @default("")        // titre choisi par l'utilisateur (renommer)
-  nameUpdated  Float  @default(0)
-  coverCustom  Boolean @default(false)
-  updatedAt  DateTime @updatedAt
-  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId       String
+  hash         String
+  title        String   @default("")
+  author       String   @default("")
+  cfi          String   @default("")
+  progress     Float    @default(0)
+  posUpdated   Float    @default(0)
+  removed      Float?
+  bookmarks    String   @default("[]")
+  postits      String   @default("[]")
+  highlights   String   @default("[]")
+  coverUpdated Float    @default(0)
+  nameTitle    String   @default("")
+  nameUpdated  Float    @default(0)
+  coverCustom  Boolean  @default(false)
+  reviewStars  Int      @default(0)
+  reviewText   String   @default("")
+  reviewUpdated Float   @default(0)
+  updatedAt    DateTime @updatedAt
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@id([userId, hash])
 }
 
-// Manuscrits écrits dans l'éditeur : document JSON (métadonnées + chapitres), fusionné chapitre par chapitre
+model Share {
+  id        String @id @default(cuid())
+  tokenHash String @unique
+  userId    String
+  hash      String
+  title     String @default("")
+  author    String @default("")
+  notes     String @default("")
+  createdAt Float
+  expiresAt Float
+  user      User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
 model Draft {
-  userId  String
-  id      String
-  data    String
-  rev     Int    @default(0)   // révision, +1 à chaque envoi : les clients ne reçoivent que ce qui a changé depuis la leur
-  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String
+  id     String
+  data   String
+  rev    Int    @default(0)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@id([userId, id])
+}
+
+model Passkey {
+  id        String @id @default(cuid())
+  userId    String
+  credId    String @unique
+  publicKey Bytes
+  alg       Int
+  counter   Int    @default(0)
+  name      String @default("")
+  createdAt Float
+  lastUsed  Float  @default(0)
+  user      User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model TotpApp {
+  id        String @id @default(cuid())
+  userId    String
+  secret    String
+  lastStep  Int    @default(0)
+  name      String @default("")
+  createdAt Float
+  lastUsed  Float  @default(0)
+  user      User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 }

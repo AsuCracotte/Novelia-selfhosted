@@ -1,12 +1,13 @@
 {
-  "name": "folio-server",
+  "name": "novelia-server",
   "version": "1.7.1",
-  "description": "Folio \u2014 self-hosted sync server and web reader for EPUB books",
+  "description": "Novelia — self-hosted sync server and web reader for EPUB books",
   "main": "src/index.js",
   "scripts": {
-    "start": "node src/index.js"
+    "start": "node src/index.js",
+    "test": "node --test test/*.test.js"
   },
-  "author": "Folio contributors",
+  "author": "Novelia contributors",
   "license": "MIT",
   "dependencies": {
     "@fastify/static": "^7.0.4",
