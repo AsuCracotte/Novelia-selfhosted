@@ -4082,16 +4082,20 @@ function build(cfi) {
     );
   });
   rend.on("relocated", (l) => {
+    if (l.start.cfi !== loc?.start.cfi) {
+      hideSel();
+      hideImg();
+    }
     loc = l;
     NoveliaStats.turn(l);
-    hideSel();
-    hideImg();
     report();
   });
   rend.on("selected", onSel);
   rend.on("click", (e) => {
     NoveliaStats.act();
     if (postit.isOpen) return;
+    const w = e.view;
+    if (String(w?.getSelection?.() || "")) return;
     if (sel.style.display === "flex") {
       hideSel();
       return;
@@ -4101,8 +4105,7 @@ function build(cfi) {
       return;
     }
     if (Date.now() - G.at < 450) return;
-    const w = e.view;
-    if (String(w?.getSelection?.() || "") || e.target.closest?.("a")) return;
+    if (e.target.closest?.("a")) return;
     if (voice.on) return;
     const x = (w.frameElement.getBoundingClientRect().left + e.clientX) / innerWidth;
     if (S.flow !== "scrolled" && x < 0.25) turn(-1);
@@ -6215,7 +6218,7 @@ async function doSync() {
 }
 $("bSync").onclick = doSync;
 
-const APPV = "2.9.16";
+const APPV = "2.9.17";
 $("appV").textContent = "Novelia " + APPV;
 let updShown = false;
 function updBar(txt, label, go) {
