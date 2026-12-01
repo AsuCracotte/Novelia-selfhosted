@@ -6215,7 +6215,7 @@ async function doSync() {
 }
 $("bSync").onclick = doSync;
 
-const APPV = "2.9.15";
+const APPV = "2.9.16";
 $("appV").textContent = "Novelia " + APPV;
 let updShown = false;
 function updBar(txt, label, go) {
@@ -6305,15 +6305,34 @@ const closeTop = () => {
 const navSync = () => {
   const n = layers(),
     d = history.state?.nv || 0;
-  if (n > d) history.pushState({ nv: n }, "");
+  if (n > d)
+    history.pushState(
+      {
+        nv: n,
+        o: document.querySelector(".sheet.on")
+          ? null
+          : $("rd").classList.contains("on")
+            ? cur?.hash
+            : !$("stats").hidden
+              ? "stats"
+              : "rack",
+      },
+      "",
+    );
   else if (n < d) history.go(n - d);
 };
 addEventListener("popstate", () => {
-  const d = history.state?.nv || 0;
+  const d = history.state?.nv || 0,
+    o = history.state?.o;
   for (let n; (n = layers()) > d; ) {
     closeTop();
-    if (layers() >= n) break;
+    if (layers() >= n) return;
   }
+  if (layers() >= d) return;
+  if (o === "stats") openStats();
+  else if (o === "rack") openRack();
+  else if (o) openBook(o);
+  else history.go(layers() - d);
 });
 const navObs = new MutationObserver(navSync);
 ["rack", "stats", "rd", ...sheets].forEach((id) =>
