@@ -60,8 +60,12 @@ function mergeStats(cur, inc) {
     const d = { ...out[dev] };
     for (const [day, v] of Object.entries(days)) {
       if (!DAY.test(day) || !Array.isArray(v)) continue;
-      const [s, p] = d[day] || [0, 0];
+      const [s, p, h] = d[day] || [0, 0];
       d[day] = [Math.max(s, num(v[0], 86400)), Math.max(p, num(v[1], 100000))];
+      if (Array.isArray(h) || (Array.isArray(v[2]) && v[2].length === 24))
+        d[day][2] = Array.from({ length: 24 }, (_, i) =>
+          Math.max(num(h?.[i], 3600), Array.isArray(v[2]) && v[2].length === 24 ? num(v[2][i], 3600) : 0),
+        );
     }
     out[dev] = d;
   }

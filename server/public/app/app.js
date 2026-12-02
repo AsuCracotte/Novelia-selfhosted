@@ -126,7 +126,7 @@ const TX = {
     margins: "Marges",
     justify: "Texte justifié",
     autoScroll: "Défilement automatique",
-    focusMode: "Mode focus (ligne par ligne)",
+    focusMode: "Mode focus (paragraphe par paragraphe)",
     autoSpeed: "Vitesse",
     lightAuto: "Luminosité auto (capteur)",
     bright: "Luminosité",
@@ -561,7 +561,7 @@ const TX = {
     margins: "Margins",
     justify: "Justified text",
     autoScroll: "Auto scroll",
-    focusMode: "Focus mode (line by line)",
+    focusMode: "Focus mode (paragraph by paragraph)",
     autoSpeed: "Speed",
     lightAuto: "Auto brightness (sensor)",
     bright: "Brightness",
@@ -1487,17 +1487,17 @@ function foldHead(sect, key, ...bodies) {
   b.type = "button";
   b.className = "fold";
   b.innerHTML = ico("chev");
-  const apply = () => {
+  const apply = (anim) => {
     const f = !!FOLD[key];
     sect.classList.toggle("folded", f);
     b.setAttribute("aria-expanded", String(!f));
     b.title = t(f ? "unfold" : "fold");
-    bodies.forEach((e) => e && (e.hidden = f));
+    bodies.forEach((e) => e && (anim && window.slide ? slide(e, !f) : (e.hidden = f)));
   };
   b.onclick = () => {
     FOLD[key] = !FOLD[key];
     localStorage.noveliaFold = JSON.stringify(FOLD);
-    apply();
+    apply(true);
   };
   h.onclick = b.onclick;
   h.classList.add("fh");
@@ -3826,16 +3826,61 @@ $("focus").onchange = (e) => {
   S.focus = e.target.checked;
   if (S.focus) S.flow = "scrolled";
   ctl();
-  setS();
+  setS();  focusAt = null;
+  if (S.focus) setTimeout(() => focusStep(0), 600);
 };
+const PARA = "p,h1,h2,h3,h4,h5,h6,li,blockquote,pre,figure,dt,dd,tr";
+let focusAt = null,
+  focusT = 0;
+function focusParas(c) {
+  const cr = c.getBoundingClientRect(),
+    out = [];
+  for (const f of c.querySelectorAll("iframe")) {
+    const b = f.contentDocument?.body;
+    if (!b) continue;
+    const fr = f.getBoundingClientRect();
+    for (const e of b.querySelectorAll(PARA)) {
+      if (e.querySelector(PARA) || !(e.textContent.trim() || e.querySelector("img,svg"))) continue;
+      const r = e.getBoundingClientRect();
+      if (r.height) out.push({ top: fr.top - cr.top + c.scrollTop + r.top, h: r.height });
+    }
+  }
+  return out;
+}
 function focusStep(d) {
   const c = rend?.manager?.container;
   if (!c || !S.focus || S.flow !== "scrolled") return false;
-  c.scrollTop += d * S.size * S.line;
+  const ps = focusParas(c),
+    H = c.clientHeight,
+    mid = c.scrollTop + H / 2;
+  if (!ps.length) return true;
+  const L = S.size * S.line,
+    go = (top) =>
+      c.scrollTo({ top, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }),
+    lo = (p) => p.top - L * 0.3,
+    hi = (p) => Math.max(lo(p), p.top + p.h + L * 0.3 - H),
+    big = (p) => p.h > H - 2 * L;
+  const stale = !focusAt || mid < focusAt.top - H / 2 || mid > focusAt.top + focusAt.h + H / 2;
+  if (!stale && d && big(focusAt)) {
+    const t = c.scrollTop;
+    if (d > 0 ? t < hi(focusAt) - 1 : t > lo(focusAt) + 1)
+      return go(Math.max(lo(focusAt), Math.min(hi(focusAt), t + d * (H - 2 * L)))), true;
+  }
+  const ref = stale ? null : focusAt.top;
+  let i = ps.findIndex((p) => (ref != null ? Math.abs(p.top - ref) < 2 : p.top + p.h > mid));
+  if (i < 0) i = ps.length - 1;
+  if (!stale) {
+    if (!ps[i + d]) return go(c.scrollTop + (d * H) / 2), (focusAt = null), true;
+    i += d;
+  }
+  const p = (focusAt = ps[i]);
+  $("focusV").style.setProperty("--lh", Math.min(p.h, H) + L * 0.6 + "px");
+  go(big(p) ? (d < 0 ? hi(p) : lo(p)) : p.top + p.h / 2 - H / 2);
   return true;
 }
 const focusWheel = (e) => {
-  if (Math.abs(e.deltaY) < 1 || !focusStep(Math.sign(e.deltaY))) return;
+  if (Math.abs(e.deltaY) < 1 || !S.focus || S.flow !== "scrolled") return;
+  if (Date.now() - focusT > 250 && focusStep(Math.sign(e.deltaY))) focusT = Date.now();
   e.preventDefault();
   e.stopPropagation();
 };
@@ -4096,6 +4141,10 @@ function build(cfi) {
     rend.display = (x) =>
       disp(x).then((r) => {
         pin(x);
+        if (S.focus) {
+          focusAt = null;
+          setTimeout(() => focusStep(0), 120);
+        }
         return r;
       });
   }
@@ -6249,7 +6298,7 @@ async function doSync() {
 }
 $("bSync").onclick = doSync;
 
-const APPV = "2.9.19";
+const APPV = "2.9.20";
 $("appV").textContent = "Novelia " + APPV;
 let updShown = false;
 function updBar(txt, label, go) {

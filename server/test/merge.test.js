@@ -164,3 +164,14 @@ test("stats : deux appareils et un renvoi plus ancien ne font rien perdre", () =
     pc: { "2026-11-24": [300, 5], "2026-11-25": [86400, 0] },
   });
 });
+
+test("stats : les heures par jour fusionnent case par case", () => {
+  const { mergeStats } = require("../src/merge");
+  const h = (i, v) => Object.assign(Array(24).fill(0), { [i]: v });
+  let s = mergeStats({}, { pc: { "2026-12-01": [600, 3, h(9, 600)] } });
+  s = mergeStats(s, { pc: { "2026-12-01": [900, 4, h(21, 9999)] } });
+  s = mergeStats(s, { pc: { "2026-12-01": [1, 1, [1, 2]] }, tel: { "2026-12-01": [60, 0] } });
+  const want = h(9, 600);
+  want[21] = 3600;
+  assert.deepStrictEqual(s, { pc: { "2026-12-01": [900, 4, want] }, tel: { "2026-12-01": [60, 0] } });
+});

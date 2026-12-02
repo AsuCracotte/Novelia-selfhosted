@@ -2806,6 +2806,46 @@
       .st-bars.big .st-bar i {
         flex: none;
       }
+      button.st-bar {
+        padding: 0;
+        border: 0;
+        background: none;
+        color: inherit;
+        font: inherit;
+        border-radius: 6px;
+      }
+      button.st-bar:hover i,
+      .st-cr[data-d]:hover b {
+        filter: brightness(1.1);
+        color: var(--ac);
+      }
+      .st-cr[data-d] {
+        cursor: pointer;
+      }
+      .st-day {
+        grid-column: 1 / -1;
+      }
+      .st-hours {
+        gap: 2px;
+      }
+      .st-hours .st-bar span {
+        white-space: nowrap;
+        min-height: 1em;
+      }
+      .st-hl {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 14px;
+        margin-top: 12px;
+        font-size: 13px;
+      }
+      .st-hl b {
+        font-weight: 600;
+      }
+      .st-tip {
+        margin: 12px 0 0;
+        font-size: 12px;
+      }
       #stBody {
         max-width: 1100px;
         margin: 10px auto 0;
@@ -4176,14 +4216,14 @@
     <div id="msg"></div>
     <script src="jszip.min.js"></script>
     <script src="epub.min.js"></script>
-    <script src="notes.js?v=2.9.19"></script>
-    <script src="write.js?v=2.9.19"></script>
-    <script src="voice.js?v=2.9.19"></script>
-    <script src="postit.js?v=2.9.19"></script>
-    <script src="glb.js?v=2.9.19"></script>
-    <script src="stats.js?v=2.9.19"></script>
-    <script src="smooth.js?v=2.9.19"></script>
-    <script src="app.js?v=2.9.19"></script>
+    <script src="notes.js?v=2.9.20"></script>
+    <script src="write.js?v=2.9.20"></script>
+    <script src="voice.js?v=2.9.20"></script>
+    <script src="postit.js?v=2.9.20"></script>
+    <script src="glb.js?v=2.9.20"></script>
+    <script src="stats.js?v=2.9.20"></script>
+    <script src="smooth.js?v=2.9.20"></script>
+    <script src="app.js?v=2.9.20"></script>
     <script src="/consent.js?v=3.3.4"></script>
   </body>
 </html>

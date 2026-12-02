@@ -34,6 +34,9 @@ window.NoveliaStats = (() => {
       max: "Niveau max",
       of: "{a} sur {b}",
       pg: "p.",
+      dayT: "Détail du jour",
+      dayH: "Touchez un jour de la semaine ou de la comparaison pour voir ses heures.",
+      noH: "Pas de détail horaire pour ce jour.",
     },
     en: {
       title: "Statistics",
@@ -68,6 +71,9 @@ window.NoveliaStats = (() => {
       max: "Max level",
       of: "{a} of {b}",
       pg: "p.",
+      dayT: "Day detail",
+      dayH: "Tap a day in the week or the comparison to see its hours.",
+      noH: "No hourly detail for this day.",
     },
   };
   const tx = (k, v = {}) => {
@@ -106,6 +112,11 @@ window.NoveliaStats = (() => {
     const m = (S[DEV] ||= {}),
       v = (m[day()] ||= [0, 0]);
     v[0] = Math.min(86400, v[0] + s);
+    if (s) {
+      const h = (v[2] ||= Array(24).fill(0)),
+        H = new Date().getHours();
+      h[H] = Math.min(3600, h[H] + s);
+    }
     v[1] += p;
     save();
   };
@@ -125,8 +136,9 @@ window.NoveliaStats = (() => {
     for (const [dv, days] of Object.entries(r || {})) {
       const m = (S[dv] ||= {});
       for (const [d, v] of Object.entries(days || {})) {
-        const [s, p] = m[d] || [0, 0];
+        const [s, p, h] = m[d] || [0, 0];
         m[d] = [Math.max(s, v[0] || 0), Math.max(p, v[1] || 0)];
+        if (h || Array.isArray(v[2])) m[d][2] = Array.from({ length: 24 }, (_, i) => Math.max(h?.[i] || 0, v[2]?.[i] || 0));
       }
     }
     save();
@@ -134,10 +146,11 @@ window.NoveliaStats = (() => {
   const days = () => {
     const r = {};
     for (const m of Object.values(S))
-      for (const [d, [s, p]] of Object.entries(m)) {
+      for (const [d, [s, p, h]] of Object.entries(m)) {
         const x = (r[d] ||= [0, 0]);
         x[0] += s;
         x[1] += p;
+        if (h) h.forEach((v, i) => ((x[2] ||= Array(24).fill(0))[i] += v || 0));
       }
     return r;
   };
@@ -234,7 +247,7 @@ window.NoveliaStats = (() => {
   };
   const bars = (week, big) => {
     const mx = Math.max(600, ...week.map((w) => w[1]));
-    return `<div class="st-bars${big ? " big" : ""}">${week.map(([d, s, p], i) => `<div class="st-bar${i === 6 ? " on" : ""}" title="${wd(d)} : ${dur(s)} · ${p} ${tx("pg")}"><i style="height:${Math.max(3, (s / mx) * (big ? 82 : 100))}%"></i>${big ? `<span>${wd(d)}</span>` : ""}</div>`).join("")}</div>`;
+    return `<div class="st-bars${big ? " big" : ""}">${week.map(([d, s, p], i) => `<${big ? `button type="button" data-d="${d}"` : "div"} class="st-bar${i === 6 ? " on" : ""}" title="${wd(d)} : ${dur(s)} · ${p} ${tx("pg")}"><i style="height:${Math.max(3, (s / mx) * (big ? 82 : 100))}%"></i>${big ? `<span>${wd(d)}</span>` : ""}</${big ? "button" : "div"}>`).join("")}</div>`;
   };
 
   function preview(el, open) {
@@ -258,23 +271,43 @@ window.NoveliaStats = (() => {
         B = s.g(b),
         m = Math.max(60, A[0], B[0]),
         row = (d, v) =>
-          `<div class="st-cr"><span>${new Date(d + "T12:00").toLocaleDateString(L(), { weekday: "short", day: "numeric", month: "short" })}</span><div class="tr"><i style="width:${(v[0] / m) * 100}%"></i></div><b>${dur(v[0])}</b><em>${v[1]} ${tx("pg")}</em></div>`;
+          `<div class="st-cr" data-d="${d}" role="button" tabindex="0"><span>${new Date(d + "T12:00").toLocaleDateString(L(), { weekday: "short", day: "numeric", month: "short" })}</span><div class="tr"><i style="width:${(v[0] / m) * 100}%"></i></div><b>${dur(v[0])}</b><em>${v[1]} ${tx("pg")}</em></div>`;
       return row(a, A) + row(b, B);
     };
     const wk = s.week.reduce((a, w) => a + w[1], 0),
       wp = s.week.reduce((a, w) => a + w[2], 0);
+    const hr = (i) => new Date(2000, 0, 1, i).toLocaleTimeString(L(), { hour: "numeric" });
+    const detail = (d) => {
+      const [sec, p, h] = s.g(d),
+        mx = Math.max(300, ...(h || [])),
+        on = (h || []).map((v, i) => [i, v]).filter(([, v]) => v >= 60);
+      return `<h4>${tx("dayT")} · ${new Date(d + "T12:00").toLocaleDateString(L(), { weekday: "long", day: "numeric", month: "long" })}</h4><div class="st-big">${dur(sec)}</div><div>${p} ${tx("pg")}</div>${
+        h
+          ? `<div class="st-bars big st-hours">${h.map((v, i) => `<div class="st-bar${v >= 60 ? " on" : ""}" title="${hr(i)} : ${dur(v)}"><i style="height:${Math.max(3, (v / mx) * 82)}%"></i><span>${i % 6 ? "" : hr(i)}</span></div>`).join("")}</div><div class="st-hl">${on.map(([i, v]) => `<span><b>${hr(i)} – ${hr((i + 1) % 24)}</b> ${dur(v)}</span>`).join("")}</div>`
+          : `<p class="mut">${sec ? tx("noH") : tx("none")}</p>`
+      }<p class="mut st-tip">${tx("dayH")}</p>`;
+    };
     el.innerHTML = `${s.sec ? "" : `<p class="mut">${tx("none")}</p>`}
 <section class="st-grid">
   <div class="st-card"><h4>${tx("today")}</h4><div class="st-big">${dur(s.today[0])}</div><div>${s.today[1]} ${tx("pg")}</div>${delta(s.today[0], s.yday[0], tx("vsY"))}</div>
   <div class="st-card"><h4>${tx("week")}</h4><div class="st-big">${dur(wk)}</div><div>${wp} ${tx("pg")}</div>${delta(wk, s.prevWeek, tx("vsW"))}${bars(s.week, true)}</div>
   <div class="st-card"><h4>${tx("cmp")}</h4><div class="st-pick"><input type="date" id="stA" value="${ago(0)}" max="${ago(0)}"><input type="date" id="stB" value="${ago(1)}" max="${ago(0)}"></div><div id="stCmp">${cmp(ago(0), ago(1))}</div></div>
   <div class="st-card"><h4>${tx("total")}</h4><div class="st-row">${k(tx("time"), dur(s.sec))}${k(tx("pages"), s.pages.toLocaleString(L()))}${k(tx("done"), tx("of", { a: s.lib.done, b: s.lib.n }))}${k(tx("streak"), s.streak)}</div><div class="st-k">${tx("prog")}</div><div class="prog"><div class="tr"><i style="width:${Math.round(s.lib.prog * 100)}%"></i></div><span>${pctS(s.lib.prog)}</span></div></div>
+  <div class="st-card st-day" id="stDay">${detail(ago(0))}</div>
 </section>
 <h3 class="st-h">${tx("badges")}</h3>
 <div class="st-badges">${s.all.map(tier).join("")}</div>`;
     const re = () =>
       ($("stCmp").innerHTML = cmp($("stA").value || ago(0), $("stB").value || ago(1)));
     $("stA").onchange = $("stB").onchange = re;
+    const pick = (e) => {
+      const t = e.target.closest("[data-d]");
+      if (!t || (e.type === "keydown" && e.key !== "Enter" && e.key !== " ")) return;
+      e.preventDefault();
+      $("stDay").innerHTML = detail(t.dataset.d);
+      $("stDay").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" });
+    };
+    el.querySelector(".st-grid").onclick = el.querySelector(".st-grid").onkeydown = pick;
   }
 
   function fresh(toast) {
