@@ -18,11 +18,9 @@
     }
     return null;
   };
-  const isMouse = (e) =>
-    e.deltaMode === 1 || (e.wheelDeltaY ? e.wheelDeltaY % 120 === 0 && Math.abs(e.deltaY) >= 40 : false);
   function smoothWheel(e, el) {
     if (e.defaultPrevented || e.ctrlKey || e.shiftKey || calm.matches) return false;
-    if (Math.abs(e.deltaX) > Math.abs(e.deltaY) || !isMouse(e)) return false;
+    if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return false;
     const dy = e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? innerHeight : 1);
     el = el && canScroll(el, dy) ? el : el ? null : scroller(e.target, dy);
     if (!el) return false;
@@ -56,30 +54,38 @@
     return true;
   }
 
-  const ease = "cubic-bezier(.2,.8,.2,1)";
-  function resize(el, from, to, done) {
-    el._fold?.cancel();
-    if (calm.matches || from === to) return done?.();
+  const ease = "cubic-bezier(.42,0,.58,1)",
+    DUR = 420,
+    BOX = ["height", "marginTop", "marginBottom", "paddingTop", "paddingBottom", "opacity"],
+    zero = { height: "0px", marginTop: "0px", marginBottom: "0px", paddingTop: "0px", paddingBottom: "0px", opacity: "0" };
+  const snap = (el) => {
+    const c = getComputedStyle(el),
+      o = {};
+    for (const k of BOX) o[k] = c[k];
+    o.height = el.getBoundingClientRect().height + "px";
+    return o;
+  };
+  const run = (el, from, to, done) => {
     const a = (el._fold = el.animate(
       [
-        { height: from + "px", overflow: "clip" },
-        { height: to + "px", overflow: "clip" },
+        { ...from, boxSizing: "border-box", overflow: "clip" },
+        { ...to, boxSizing: "border-box", overflow: "clip" },
       ],
-      { duration: Math.min(420, 180 + Math.abs(to - from) * 0.4), easing: ease },
+      { duration: DUR, easing: ease },
     ));
     a.onfinish = () => {
       el._fold = null;
-      done?.();
+      done();
     };
-  }
+  };
   function slide(el, show) {
-    if (!el || (show ? !el.hidden && !el._fold : el.hidden)) return;
-    const from = el._fold ? el.getBoundingClientRect().height : show ? 0 : el.offsetHeight;
+    if (!el || (el._fold ? el._show === show : el.hidden === !show)) return;
+    if (calm.matches) return (el.hidden = !show);
+    const from = el.hidden ? zero : snap(el);
     el._fold?.cancel();
     el.hidden = false;
-    const to = show ? el.offsetHeight : 0;
-    el.animate([{ opacity: show ? 0 : 1 }, { opacity: show ? 1 : 0 }], { duration: 220, easing: "ease" });
-    resize(el, from, to, () => (el.hidden = !show));
+    el._show = show;
+    run(el, from, show ? snap(el) : zero, () => (el.hidden = !show));
   }
   addEventListener("click", (e) => {
     const sm = e.target.closest?.("summary"),
@@ -94,7 +100,7 @@
     d.open = true;
     const full = d.offsetHeight;
     d.classList.toggle("opening", open);
-    resize(d, from, open ? full : shut, () => {
+    run(d, { height: from + "px" }, { height: (open ? full : shut) + "px" }, () => {
       d.open = open;
       d.classList.remove("opening");
     });
