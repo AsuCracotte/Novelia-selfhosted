@@ -4,321 +4,39 @@
   const site = window.NoveliaSite || { t: (k) => k, LANG: "fr" };
   const { t, LANG } = site;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const finePointer = matchMedia("(hover: hover) and (pointer: fine)").matches;
   const $ = (s, r = document) => r.querySelector(s),
     $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-  const lerp = (a, b, k) => a + (b - a) * k;
-  const ease = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
-
-  let queued = false;
-  const tasks = new Set();
-  const request = () => {
-    if (!queued) {
-      queued = true;
-      requestAnimationFrame(frame);
-    }
-  };
-
-  const visible = new Set();
-  const vis = new IntersectionObserver(
-    (es) => {
-      es.forEach((e) => (e.isIntersecting ? visible.add(e.target) : visible.delete(e.target)));
-      tasks.add(scrollTask);
-      request();
-    },
-    { rootMargin: "100px 0px" },
-  );
-
-  let idx = 0;
-  function splitLetters(el) {
-    el.setAttribute("aria-label", el.textContent.replace(/\s+/g, " ").trim());
-    const walk = (node) => {
-      for (const c of [...node.childNodes]) {
-        if (c.nodeType === 3) {
-          if (!c.textContent.trim()) {
-            c.remove();
-            continue;
-          }
-          const frag = document.createDocumentFragment();
-          for (const ch of c.textContent) {
-            const s = document.createElement("span");
-            s.className = "ch";
-            s.textContent = ch;
-            s.setAttribute("aria-hidden", "true");
-            s.style.setProperty("--i", idx++);
-            frag.append(s);
-          }
-          c.replaceWith(frag);
-        } else if (c.nodeType === 1) walk(c);
-      }
-    };
-    walk(el);
-    return $$(".ch", el);
-  }
-  const title = $("#inkTitle"),
-    fin = $("#finWord");
-  idx = 0;
-  const letters = splitLetters(title);
-  idx = 0;
-  splitLetters(fin);
-
-  const live = letters.map((el) => ({
-    el,
-    base: el.closest("em") ? 360 : 420,
-    w: 0,
-    s: 0,
-    x: 0,
-    y: 0,
-  }));
-  live.forEach((L) => (L.w = L.base));
-  let mouse = null,
-    inkReady = false;
-  const measureInk = () =>
-    live.forEach((L) => {
-      const r = L.el.getBoundingClientRect();
-      L.x = r.left + r.width / 2;
-      L.y = r.top + r.height / 2 + scrollY;
-    });
-  if (reduce) title.classList.add("live");
-  else {
-    requestAnimationFrame(() => title.classList.add("go"));
-    setTimeout(
-      () => {
-        title.classList.remove("go");
-        title.classList.add("live");
-        if (finePointer) {
-          measureInk();
-          inkReady = true;
-        }
-      },
-      100 + letters.length * 30 + 1300,
-    );
-  }
-  function inkTask() {
-    if (!inkReady || !visible.has(title)) return false;
-    let moving = false;
-    for (const L of live) {
-      let k = 0;
-      if (mouse) {
-        const dx = mouse.x - L.x,
-          dy = (mouse.y - L.y) * 1.3;
-        k = Math.exp(-(dx * dx + dy * dy) / 45000);
-      }
-      const tw = L.base + k * 300,
-        ts = k * 100;
-      const nw = L.w + (tw - L.w) * 0.14,
-        ns = L.s + (ts - L.s) * 0.14;
-      if (Math.abs(nw - L.w) > 0.4 || Math.abs(ns - L.s) > 0.2) {
-        moving = true;
-        L.w = nw;
-        L.s = ns;
-        L.el.style.setProperty("--w", nw.toFixed(0));
-        L.el.style.setProperty("--s", ns.toFixed(0));
-      }
-    }
-    return moving;
-  }
-  if (finePointer && !reduce) {
-    addEventListener(
-      "pointermove",
-      (e) => {
-        if (!inkReady || !visible.has(title)) return;
-        mouse = { x: e.clientX, y: e.clientY + scrollY };
-        tasks.add(inkTask);
-        request();
-      },
-      { passive: true },
-    );
-    document.documentElement.addEventListener("pointerleave", () => {
-      mouse = null;
-      tasks.add(inkTask);
-      request();
-    });
-    addEventListener("resize", () => inkReady && measureInk());
-  }
-
-  if (reduce) fin.classList.add("live");
-  else
-    new IntersectionObserver(
-      (es, o) =>
-        es.forEach((e) => {
-          if (e.isIntersecting) {
-            fin.classList.add("go");
-            o.disconnect();
-          }
-        }),
-      { threshold: 0.6 },
-    ).observe(fin);
-
-  const rv = new IntersectionObserver(
-    (es) =>
-      es.forEach((e) => {
-        if (e.isIntersecting) {
-          e.target.classList.add("in");
-          rv.unobserve(e.target);
-        }
-      }),
-    { threshold: 0.25 },
-  );
-  $$("[data-rv]").forEach((e) => rv.observe(e));
-
-  const book = $("#book"),
-    cover = $(".cover", book);
-  const sync = $("#sync"),
-    read = $("#readText"),
-    trackEl = $("#track"),
-    pctEl = $("#pct"),
-    devNames = $$("#track span");
-  const tilts = $$(".frame.tilt"),
-    tiltCache = tilts.map(() => ({}));
-
-  const words = (() => {
-    const txt = read.textContent.trim();
-    read.setAttribute("aria-label", txt);
-    read.textContent = "";
-    return txt.split(/\s+/).map((w, i, a) => {
-      const s = document.createElement("span");
-      s.className = "w";
-      s.setAttribute("aria-hidden", "true");
-      s.textContent = w;
-      read.append(s, i < a.length - 1 ? " " : "");
-      return s;
-    });
-  })();
-
-  const setVar = (el, cache, k, v) => {
-    if (cache[k] !== v) {
-      cache[k] = v;
-      el.style.setProperty(k, v);
-    }
-  };
-  const setText = (el, v) => {
-    if (el.textContent !== v) el.textContent = v;
-  };
-
-  const ribbon = $(".ribbon"),
-    pageNo = $("#pageNo");
-  const bookCache = {},
-    misc = {};
-  let lastWord = -1,
-    lastDev = -1,
-    lastPage = 0;
-
-  function scrollTask() {
-    const vh = innerHeight,
-      sy = scrollY,
-      max = document.documentElement.scrollHeight - vh;
-    const rBook = visible.has(book) ? book.getBoundingClientRect() : null;
-    const rSync = visible.has(sync) ? sync.getBoundingClientRect() : null;
-    const rTilts = tilts.map((e) => (visible.has(e) ? e.getBoundingClientRect() : null));
-
-    setVar(ribbon, misc, "--p", clamp(sy / Math.max(1, max)).toFixed(3));
-    const page = Math.floor(sy / (vh * 0.9)) + 1;
-    if (page !== lastPage) {
-      lastPage = page;
-      pageNo.textContent = page;
-    }
-
-    if (rBook || reduce) {
-      const p = reduce ? 1 : clamp((vh * 0.62 - rBook.top) / (vh * 0.5));
-      const o = ease(p) * 165;
-      setVar(book, bookCache, "--p", p.toFixed(3));
-      setVar(book, bookCache, "--o", o.toFixed(1));
-      setVar(book, bookCache, "--co", clamp((150 - o) / 30).toFixed(2));
-      cover.classList.toggle("moving", p > 0 && p < 1);
-      cover.classList.toggle("gone", o >= 150);
-    }
-
-    if (rSync || reduce) {
-      const p = reduce ? 1 : clamp(-rSync.top / Math.max(1, rSync.height - vh));
-      const pr = clamp(p * 1.08);
-      const n = Math.round(pr * words.length);
-      if (n !== lastWord) {
-        const [a, b] =
-          lastWord < 0 ? [0, words.length] : [Math.min(n, lastWord), Math.max(n, lastWord)];
-        for (let i = a; i < b; i++) words[i].classList.toggle("on", i < n);
-        lastWord = n;
-      }
-      setVar(trackEl, misc, "--p", pr.toFixed(3));
-      setText(pctEl, Math.round(pr * 100) + " %");
-      const dev = Math.min(2, Math.floor(p * 3));
-      if (dev !== lastDev) {
-        lastDev = dev;
-        devNames.forEach((d, i) => d.classList.toggle("on", i === dev));
-      }
-    }
-
-    rTilts.forEach((r, i) => {
-      if (r)
-        setVar(
-          tilts[i],
-          tiltCache[i],
-          "--t",
-          reduce ? "0" : clamp((r.top - vh * 0.25) / (vh * 0.6)).toFixed(3),
-        );
-    });
-    return false;
-  }
-
-  function frame() {
-    queued = false;
-    for (const f of [...tasks]) if (!f()) tasks.delete(f);
-    if (tasks.size) request();
-  }
-  const onScroll = () => {
-    tasks.add(scrollTask);
-    request();
-  };
-  addEventListener("scroll", onScroll, { passive: true });
-  addEventListener("resize", onScroll);
-  [title, book, sync, ...tilts].forEach((e) => vis.observe(e));
-  onScroll();
 
   (() => {
-    const en = document.documentElement.lang === "en";
-    const words = (s) => (s.trim() ? s.trim().split(/\s+/).length : 0);
+    const btns = $$("#ycard .yc-dev button");
+    const pg = () => ($("#ycPg").textContent = t("ocPage", { p: 118, pc: 37 }));
+    btns.forEach((b) =>
+      b.addEventListener("click", () => btns.forEach((x) => x.setAttribute("aria-pressed", x === b))),
+    );
+    pg();
+  })();
+
+  (() => {
     const wTxt = $("#wcTxt"),
       wSt = $("#wcSt"),
-      wN = $("#wcWords"),
-      wSrc = $("#wcSrc").textContent.replace(/\s+/g, " ").trim();
-    const count = (s) => {
-      const n = 152 + words(s);
-      wN.textContent = en ? n + " words" : n + " mots";
+      wN = $("#wcWords");
+    const count = () => {
+      const s = wTxt.textContent.trim();
+      wN.textContent = t("wcWords", { n: 152 + (s ? s.split(/\s+/).length : 0) });
     };
-    const saved = () => {
-      wSt.parentNode.classList.remove("busy");
-      wSt.textContent = en ? "Saved and synced" : "Enregistré et synchronisé";
-    };
-    let typed = false;
-    function type() {
-      if (typed) return;
-      typed = true;
-      if (reduce) {
-        wTxt.textContent = wSrc;
-        count(wSrc);
-        saved();
-        return;
-      }
-      let i = 0;
-      wSt.parentNode.classList.add("busy");
-      wSt.textContent = en ? "Saving…" : "Enregistrement…";
-      const step = () => {
-        i = Math.min(wSrc.length, i + 1 + (Math.random() < 0.3));
-        wTxt.textContent = wSrc.slice(0, i);
-        count(wTxt.textContent);
-        if (i < wSrc.length)
-          setTimeout(step, /[,.;:]/.test(wSrc[i - 1]) ? 260 : 32 + Math.random() * 40);
-        else setTimeout(saved, 700);
-      };
-      step();
-    }
-    count("");
-    saved();
+    let timer = 0;
+    wTxt.addEventListener("input", () => {
+      count();
+      wSt.textContent = t("wcSaving");
+      clearTimeout(timer);
+      timer = setTimeout(() => (wSt.textContent = t("wcSaved")), 700);
+    });
+    count();
 
     const card = $("#lcard"),
       box = $("#lcTxt"),
-      pp = $("#lcPP");
+      pp = $("#lcPP"),
+      prog = $("#lcProg");
     const sents =
       $("#lcSrc")
         .textContent.replace(/\s+/g, " ")
@@ -332,18 +50,19 @@
       return e;
     });
     let at = 0,
-      timer = 0,
-      playing = !reduce,
-      seen = false;
-    const paint = () =>
+      tm = 0,
+      playing = false;
+    const paint = () => {
       spans.forEach((e, i) => {
         e.classList.toggle("on", i === at);
         e.classList.toggle("done", i < at);
       });
+      prog.style.width = ((at + 1) / spans.length) * 100 + "%";
+    };
     const tick = () => {
-      clearTimeout(timer);
-      if (!playing || !seen) return;
-      timer = setTimeout(
+      clearTimeout(tm);
+      if (!playing) return;
+      tm = setTimeout(
         () => {
           at = (at + 1) % spans.length;
           paint();
@@ -368,21 +87,7 @@
         }),
     );
     paint();
-    card.classList.toggle("paused", !playing);
-
-    const io = new IntersectionObserver(
-      (es) =>
-        es.forEach((e) => {
-          if (e.target.id === "wcard" && e.isIntersecting) type();
-          if (e.target === card) {
-            seen = e.isIntersecting;
-            tick();
-          }
-        }),
-      { threshold: 0.4 },
-    );
-    io.observe($("#wcard"));
-    io.observe(card);
+    card.classList.add("paused");
   })();
 
   (() => {
@@ -429,43 +134,6 @@
     });
   })();
 
-  const spin = (zone, el, rx, ry, xr, yl) => {
-    const set = () => {
-      el.style.setProperty("--rx", rx);
-      el.style.setProperty("--ry", ry);
-    };
-    zone.addEventListener("pointerdown", (e) => {
-      if (e.button) return;
-      const x0 = e.clientX,
-        y0 = e.clientY,
-        a = rx,
-        b = ry;
-      let on = false;
-      const move = (ev) => {
-        const dx = ev.clientX - x0,
-          dy = ev.clientY - y0;
-        if (!on) {
-          if (Math.hypot(dx, dy) < 5) return;
-          on = true;
-          zone.setPointerCapture(ev.pointerId);
-          zone.classList.add("drag");
-        }
-        ry = yl ? clamp(b + dx * 0.4, -yl, yl) : b + dx * 0.5;
-        rx = clamp(a - dy * 0.25, xr[0], xr[1]);
-        set();
-      };
-      const up = () => {
-        zone.classList.remove("drag");
-        zone.removeEventListener("pointermove", move);
-        zone.removeEventListener("pointerup", up);
-        zone.removeEventListener("pointercancel", up);
-      };
-      zone.addEventListener("pointermove", move);
-      zone.addEventListener("pointerup", up);
-      zone.addEventListener("pointercancel", up);
-    });
-  };
-
   const sw = (btn, fn) =>
     btn.addEventListener("click", () => {
       const on = btn.getAttribute("aria-pressed") !== "true";
@@ -481,27 +149,21 @@
   };
 
   (() => {
-    const box = $("#sc3d");
+    const box = $("#scBars");
     if (!box) return;
     const mins = [28, 46, 12, 55, 38, 49, 24];
-    const shape = [
-      0, 0, 0, 0, 0, 0, 0.1, 0.5, 0.35, 0.05, 0, 0, 0.15, 0.2, 0, 0, 0, 0.1, 0.2, 0.3, 0.55, 0.9, 0.7,
-      0.15,
-    ];
     const day = (i, o) => {
       const d = new Date();
       d.setDate(d.getDate() - 6 + i);
       return d.toLocaleDateString(LANG, o);
     };
-    const hours = $("#scHours"),
-      label = $("#scDay");
-    hours.innerHTML = "<i></i>".repeat(24);
-    const cells = [...hours.children];
+    const label = $("#scDay");
     const bars = mins.map((m, i) => {
       const b = document.createElement("button");
       b.type = "button";
       b.className = "sc-bar";
-      b.innerHTML = '<i class="sd"></i><i class="tp"></i><i class="fr"></i><em></em>';
+      b.innerHTML = "<i></i><em></em>";
+      b.firstChild.style.height = m * 2.4 + "px";
       b.lastChild.textContent = day(i, { weekday: "narrow" });
       b.setAttribute("aria-label", `${day(i, { weekday: "long" })} : ${m} min`);
       b.addEventListener("click", () => pick(i));
@@ -509,30 +171,15 @@
       return b;
     });
     const pick = (i) => {
-      bars.forEach((b, k) => b.classList.toggle("on", k === i));
+      bars.forEach((b, k) => b.setAttribute("aria-pressed", k === i));
       const d = day(i, { weekday: "long" });
-      label.textContent = `${d[0].toUpperCase() + d.slice(1)} · ${mins[i]} min · ${Math.round(mins[i] * 0.9)} pages`;
-      cells.forEach((c, h) =>
-        c.style.setProperty(
-          "--v",
-          clamp(shape[(h + 24 - (i % 3)) % 24] * (0.45 + mins[i] / 70)).toFixed(2),
-        ),
-      );
+      label.textContent = t("scDay", {
+        d: d[0].toUpperCase() + d.slice(1),
+        m: mins[i],
+        p: Math.round(mins[i] * 0.9),
+      });
     };
     pick(6);
-    const grow = () => bars.forEach((b, i) => (b.style.height = mins[i] * 2.4 + "px"));
-    spin($("#scStage"), box, -16, -24, [-40, -4], 55);
-    $("#scCoin").addEventListener("click", (e) => e.currentTarget.classList.toggle("flip"));
-    if (reduce) return grow();
-    const io = new IntersectionObserver(
-      (es) => {
-        if (!es[0].isIntersecting) return;
-        io.disconnect();
-        grow();
-      },
-      { threshold: 0.4 },
-    );
-    io.observe($("#scard"));
   })();
 
   (() => {
@@ -594,14 +241,13 @@
       );
       if (!reduce)
         books.forEach((b) => {
-          const dx = (x0.get(b) - b.getBoundingClientRect().left) / 0.9;
+          const dx = x0.get(b) - b.getBoundingClientRect().left;
           if (Math.abs(dx) > 1)
             b.animate([{ translate: `${dx}px 0` }, { translate: "0 0" }], {
-              duration: 650,
-              easing: "cubic-bezier(.2,.8,.2,1)",
+              duration: 300,
+              easing: "ease-out",
             });
         });
-      bump(fav);
       paint();
     });
     pick(books[0]);
@@ -659,8 +305,7 @@
     const card = $("#hcard");
     if (!card) return;
     const url = $("#hcUrl"),
-      what = $("#hcWhat"),
-      book = $("#hcBook");
+      what = $("#hcWhat");
     const ABC = "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
     const tok = () =>
       [...crypto.getRandomValues(new Uint8Array(10))].map((b) => ABC[b % ABC.length]).join("");
@@ -669,7 +314,7 @@
       url.textContent = `${location.host}/app/#share=…`;
       what.textContent = [t("wcBook"), !card.classList.contains("nonotes") && t("shN")]
         .filter(Boolean)
-        .join(" · ");
+        .join(", ");
     };
     sw($("#hcNotes"), (on) => {
       card.classList.toggle("nonotes", !on);
@@ -684,84 +329,14 @@
       bump(card, "made");
     });
     desc();
-    if (!finePointer || reduce) return;
-    card.addEventListener("pointermove", (e) => {
-      const r = card.getBoundingClientRect();
-      book.style.setProperty("--ty", -24 + ((e.clientX - r.left) / r.width - 0.5) * 36);
-      book.style.setProperty("--tx", 4 - ((e.clientY - r.top) / r.height - 0.5) * 16);
-    });
-    card.addEventListener("pointerleave", () => {
-      book.style.removeProperty("--ty");
-      book.style.removeProperty("--tx");
-    });
   })();
-
-  (() => {
-    const ph = $("#apPh");
-    if (!ph) return;
-    spin(ph, ph, 6, -18, [-25, 25], 0);
-    $$(".ap-w", ph).forEach((w) => w.addEventListener("click", () => bump(w)));
-  })();
-
-  const roll = $("#roll"),
-    track = roll.firstElementChild;
-  const items = [...track.children];
-  track.append(items[0].cloneNode(true));
-  let ri = 0,
-    rollOn = false;
-  const fit = () =>
-    (roll.style.width = items[ri % items.length].getBoundingClientRect().width + "px");
-  fit();
-  addEventListener("resize", fit);
-  new IntersectionObserver((es) => (rollOn = es[0].isIntersecting)).observe(roll);
-  if (!reduce)
-    setInterval(() => {
-      if (document.hidden || !rollOn) return;
-      ri++;
-      track.style.transition = "";
-      track.style.transform = `translateY(${-ri * 1.15}em)`;
-      roll.style.width = items[ri % items.length].getBoundingClientRect().width + "px";
-      if (ri === items.length)
-        setTimeout(() => {
-          track.style.transition = "none";
-          ri = 0;
-          track.style.transform = "none";
-        }, 750);
-    }, 2200);
 
   const pre = $("#shCmd");
-  const lines = pre.textContent.split("\n").map((l) => l.replace(/^\$ /, ""));
-  pre.dataset.full = lines.join("\n");
+  pre.dataset.full = pre.textContent
+    .split("\n")
+    .map((l) => l.replace(/^\$ /, ""))
+    .join("\n");
   const esc = (s) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
-  if (!reduce) {
-    pre.innerHTML = '<b>$</b> <span class="caret"></span>';
-    new IntersectionObserver(
-      (es, o) =>
-        es.forEach((e) => {
-          if (!e.isIntersecting) return;
-          o.disconnect();
-          let li = 0,
-            ci = 0;
-          const step = () => {
-            const done = lines.slice(0, li).map((l) => "<b>$</b> " + esc(l));
-            const curr =
-              li < lines.length ? "<b>$</b> " + esc(lines[li].slice(0, ci)) : "<b>$</b> ";
-            pre.innerHTML = [...done, curr].join("\n") + '<span class="caret"></span>';
-            if (li >= lines.length) return;
-            if (ci < lines[li].length) {
-              ci++;
-              setTimeout(step, 18 + Math.random() * 40);
-            } else {
-              li++;
-              ci = 0;
-              setTimeout(step, 380);
-            }
-          };
-          setTimeout(step, 300);
-        }),
-      { threshold: 0.5 },
-    ).observe(pre);
-  }
 
   const store = {
     get: (k, d) => {
@@ -797,11 +372,12 @@
 
   const LOOK = {
     theme: ["", "clair", "sepia", "nuit"],
-    font: ["", "literata", "atkinson"],
+    font: ["", "atkinson"],
     size: ["0.9", "", "1.15"],
   };
-  const FONTS = { "": "Fraunces", literata: "Literata", atkinson: "Atkinson" };
+  const FONTS = { "": "Literata", atkinson: "Atkinson" };
   let look = Object.assign({ theme: "", font: "", size: "" }, store.get("noveliaSiteLook", {}));
+  if (!LOOK.font.includes(look.font)) look.font = "";
   const panels = [];
   function applyLook() {
     for (const k of ["theme", "font"])
@@ -812,9 +388,6 @@
     requestAnimationFrame(() => {
       const m = $("meta[name=theme-color]");
       if (m) m.content = getComputedStyle(document.body).backgroundColor;
-      if (inkReady) measureInk();
-      fit();
-      onScroll();
       placeAll();
     });
   }
@@ -919,7 +492,7 @@
   };
   const sections = () => $$("main > section[id]");
   const NO =
-    "h1.ink,.fin-w,button,a,pre,.tset,.shbox,.track,.roll,.book,.frame,nav,.dock,.aapop,.nd,.hlpop";
+    "button,a,pre,.tset,.shbox,.book,.frame,nav,.dock,.aapop,.nd,.hlpop,.xcard,.ap-wrap";
   const usable = (n) => {
     const el = n.nodeType === 1 ? n : n.parentElement;
     return !!el && !el.closest(NO);
@@ -938,7 +511,7 @@
       ? t("secTop")
       : sec.id === "fin"
         ? t("secFin")
-        : ($(".label", sec) || {}).textContent || sec.id;
+        : ($("h2", sec) || {}).textContent || sec.id;
 
   function boundary(nodes, container, offset, isEnd) {
     if (container.nodeType === 3) {
@@ -1242,7 +815,7 @@
       clearTimeout(posT);
       posT = setTimeout(
         () =>
-          store.set("noveliaSitePos", { y: Math.round(scrollY), page: lastPage, at: Date.now() }),
+          store.set("noveliaSitePos", { y: Math.round(scrollY), page: Math.floor(scrollY / (innerHeight * 0.9)) + 1, at: Date.now() }),
         500,
       );
     },
