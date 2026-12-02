@@ -12,7 +12,7 @@
   --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --tint: color-mix(in srgb, var(--ac) 8%, var(--bg));
   --shadow: 0 1px 2px rgba(30, 20, 10, 0.06), 0 18px 50px rgba(30, 20, 10, 0.12);
-  --r: 10px;
+  --r: 20px;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -139,7 +139,7 @@ svg.i {
   align-items: center;
   gap: 9px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 12px;
   padding: 13px 22px;
   font: 600 16px/1 inherit;
   text-decoration: none;
@@ -206,7 +206,7 @@ svg.i {
   font-weight: 550;
   font-size: 15px;
   padding: 8px 12px;
-  border-radius: 10px;
+  border-radius: 16px;
 }
 .nav .lk:hover {
   color: var(--ac);
@@ -218,7 +218,7 @@ svg.i {
 .lang {
   display: flex;
   background: var(--soft);
-  border-radius: 8px;
+  border-radius: 12px;
   padding: 3px;
   margin: 0 6px;
 }
@@ -228,7 +228,7 @@ svg.i {
   color: var(--muted);
   font: 700 12px/1 inherit;
   padding: 7px 10px;
-  border-radius: 6px;
+  border-radius: 10px;
   cursor: pointer;
 }
 .lang button.on {
@@ -249,7 +249,7 @@ svg.i {
   align-items: center;
   gap: 8px;
   padding: 6px 14px 6px 8px;
-  border-radius: 8px;
+  border-radius: 12px;
   background: var(--card);
   border: 1px solid var(--line);
   font-size: 14px;
@@ -260,7 +260,7 @@ svg.i {
 .pill b {
   background: var(--ac);
   color: var(--acfg);
-  border-radius: 6px;
+  border-radius: 10px;
   padding: 2px 9px;
   font-size: 12px;
 }
@@ -326,7 +326,7 @@ h1 em {
   color: var(--muted);
   background: var(--card);
   padding: 4px 40px;
-  border-radius: 8px;
+  border-radius: 12px;
 }
 .phone {
   position: absolute;
@@ -472,7 +472,7 @@ h2 {
   border: 1px solid rgba(255, 255, 255, 0.18);
   background: transparent;
   color: #e9e7f5;
-  border-radius: 6px;
+  border-radius: 10px;
   padding: 6px 14px;
   font-family: inherit;
   font-weight: 600;
