@@ -429,6 +429,280 @@
     });
   })();
 
+  const spin = (zone, el, rx, ry, xr, yl) => {
+    const set = () => {
+      el.style.setProperty("--rx", rx);
+      el.style.setProperty("--ry", ry);
+    };
+    zone.addEventListener("pointerdown", (e) => {
+      if (e.button) return;
+      const x0 = e.clientX,
+        y0 = e.clientY,
+        a = rx,
+        b = ry;
+      let on = false;
+      const move = (ev) => {
+        const dx = ev.clientX - x0,
+          dy = ev.clientY - y0;
+        if (!on) {
+          if (Math.hypot(dx, dy) < 5) return;
+          on = true;
+          zone.setPointerCapture(ev.pointerId);
+          zone.classList.add("drag");
+        }
+        ry = yl ? clamp(b + dx * 0.4, -yl, yl) : b + dx * 0.5;
+        rx = clamp(a - dy * 0.25, xr[0], xr[1]);
+        set();
+      };
+      const up = () => {
+        zone.classList.remove("drag");
+        zone.removeEventListener("pointermove", move);
+        zone.removeEventListener("pointerup", up);
+        zone.removeEventListener("pointercancel", up);
+      };
+      zone.addEventListener("pointermove", move);
+      zone.addEventListener("pointerup", up);
+      zone.addEventListener("pointercancel", up);
+    });
+  };
+
+  const sw = (btn, fn) =>
+    btn.addEventListener("click", () => {
+      const on = btn.getAttribute("aria-pressed") !== "true";
+      btn.setAttribute("aria-pressed", on);
+      btn.querySelector(".mini").classList.toggle("on", on);
+      fn(on);
+    });
+
+  const bump = (el, c = "pop") => {
+    el.classList.remove(c);
+    void el.offsetWidth;
+    el.classList.add(c);
+  };
+
+  (() => {
+    const box = $("#sc3d");
+    if (!box) return;
+    const mins = [28, 46, 12, 55, 38, 49, 24];
+    const shape = [
+      0, 0, 0, 0, 0, 0, 0.1, 0.5, 0.35, 0.05, 0, 0, 0.15, 0.2, 0, 0, 0, 0.1, 0.2, 0.3, 0.55, 0.9, 0.7,
+      0.15,
+    ];
+    const day = (i, o) => {
+      const d = new Date();
+      d.setDate(d.getDate() - 6 + i);
+      return d.toLocaleDateString(LANG, o);
+    };
+    const hours = $("#scHours"),
+      label = $("#scDay");
+    hours.innerHTML = "<i></i>".repeat(24);
+    const cells = [...hours.children];
+    const bars = mins.map((m, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "sc-bar";
+      b.innerHTML = '<i class="sd"></i><i class="tp"></i><i class="fr"></i><em></em>';
+      b.lastChild.textContent = day(i, { weekday: "narrow" });
+      b.setAttribute("aria-label", `${day(i, { weekday: "long" })} : ${m} min`);
+      b.addEventListener("click", () => pick(i));
+      box.append(b);
+      return b;
+    });
+    const pick = (i) => {
+      bars.forEach((b, k) => b.classList.toggle("on", k === i));
+      const d = day(i, { weekday: "long" });
+      label.textContent = `${d[0].toUpperCase() + d.slice(1)} · ${mins[i]} min · ${Math.round(mins[i] * 0.9)} pages`;
+      cells.forEach((c, h) =>
+        c.style.setProperty(
+          "--v",
+          clamp(shape[(h + 24 - (i % 3)) % 24] * (0.45 + mins[i] / 70)).toFixed(2),
+        ),
+      );
+    };
+    pick(6);
+    const grow = () => bars.forEach((b, i) => (b.style.height = mins[i] * 2.4 + "px"));
+    spin($("#scStage"), box, -16, -24, [-40, -4], 55);
+    $("#scCoin").addEventListener("click", (e) => e.currentTarget.classList.toggle("flip"));
+    if (reduce) return grow();
+    const io = new IntersectionObserver(
+      (es) => {
+        if (!es[0].isIntersecting) return;
+        io.disconnect();
+        grow();
+      },
+      { threshold: 0.4 },
+    );
+    io.observe($("#scard"));
+  })();
+
+  (() => {
+    const shelf = $("#fcShelf");
+    if (!shelf) return;
+    const books = $$(".fc-b", shelf),
+      title = $("#fcTitle"),
+      fav = $("#fcFav"),
+      stars = $$("#fcStars button"),
+      n = $("#fcN");
+    const rate = [5, 4, 0, 3, 0];
+    let cur = books[0];
+    const paint = (r = rate[cur.dataset.i]) => {
+      const on = cur.classList.contains("fav");
+      title.textContent = cur.textContent.trim();
+      fav.classList.toggle("on", on);
+      fav.setAttribute("aria-pressed", on);
+      fav.setAttribute("aria-label", t(on ? "fcUnstar" : "fcStar"));
+      stars.forEach((s, k) => {
+        s.classList.toggle("on", k < r);
+        s.setAttribute("aria-checked", k + 1 === rate[cur.dataset.i]);
+      });
+      n.textContent = $$(".fc-b.fav", shelf).length;
+    };
+    const pick = (b) => {
+      cur.classList.remove("sel");
+      cur = b;
+      b.classList.add("sel");
+      paint();
+    };
+    books.forEach((b, i) => {
+      b.dataset.i = i;
+      b.tabIndex = 0;
+      b.setAttribute("role", "button");
+      b.addEventListener("click", () => pick(b));
+      b.addEventListener("keydown", (e) => {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        e.preventDefault();
+        pick(b);
+      });
+    });
+    $("#fcStars").setAttribute("aria-label", t("fcRate"));
+    stars.forEach((s, k) => {
+      s.addEventListener("pointerenter", () => paint(k + 1));
+      s.addEventListener("pointerleave", () => paint());
+      s.addEventListener("click", () => {
+        rate[cur.dataset.i] = k + 1;
+        paint();
+      });
+    });
+    fav.addEventListener("click", () => {
+      const x0 = new Map(books.map((b) => [b, b.getBoundingClientRect().left]));
+      cur.classList.toggle("fav");
+      shelf.append(
+        ...[...books].sort(
+          (a, b) =>
+            b.classList.contains("fav") - a.classList.contains("fav") || a.dataset.i - b.dataset.i,
+        ),
+      );
+      if (!reduce)
+        books.forEach((b) => {
+          const dx = (x0.get(b) - b.getBoundingClientRect().left) / 0.9;
+          if (Math.abs(dx) > 1)
+            b.animate([{ translate: `${dx}px 0` }, { translate: "0 0" }], {
+              duration: 650,
+              easing: "cubic-bezier(.2,.8,.2,1)",
+            });
+        });
+      bump(fav);
+      paint();
+    });
+    pick(books[0]);
+  })();
+
+  (() => {
+    const card = $("#ocard");
+    if (!card) return;
+    const ps = $$("#ocTxt p"),
+      txt = $("#ocTxt"),
+      foot = $("#ocFoot"),
+      page = $("#ocPage");
+    let cur = 0,
+      timer = 0;
+    const go = (i) => {
+      cur = (i + ps.length) % ps.length;
+      ps.forEach((p, k) => p.classList.toggle("cur", k === cur));
+      const p = ps[cur];
+      txt.style.setProperty(
+        "--sy",
+        90 - (p.offsetTop - ps[0].offsetTop + p.offsetHeight / 2) + "px",
+      );
+      foot.textContent = t("ocPage", { p: 42 + cur, pc: Math.round(((42 + cur) / 318) * 100) });
+    };
+    ps.forEach((p, k) =>
+      p.addEventListener("click", (e) => {
+        e.stopPropagation();
+        go(k === cur ? k + 1 : k);
+      }),
+    );
+    page.tabIndex = 0;
+    page.setAttribute("aria-label", t("ocFocus"));
+    page.addEventListener("click", () => go(cur + 1));
+    page.addEventListener("keydown", (e) => {
+      const d = { ArrowDown: 1, ArrowRight: 1, " ": 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+      if (!d) return;
+      e.preventDefault();
+      go(cur + d);
+    });
+    card.classList.add("focus");
+    sw($("#ocFocus"), (on) => card.classList.toggle("focus", on));
+    sw($("#ocAuto"), (on) => {
+      clearInterval(timer);
+      if (on) timer = setInterval(() => go(cur + 1), 2600);
+    });
+    $("#ocLum").addEventListener("input", (e) =>
+      page.style.setProperty("--lum", e.target.value / 100),
+    );
+    $("#ocBl").addEventListener("input", (e) => page.style.setProperty("--bl", e.target.value / 220));
+    go(0);
+    addEventListener("resize", () => go(cur));
+  })();
+
+  (() => {
+    const card = $("#hcard");
+    if (!card) return;
+    const url = $("#hcUrl"),
+      what = $("#hcWhat"),
+      book = $("#hcBook");
+    const ABC = "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    const tok = () =>
+      [...crypto.getRandomValues(new Uint8Array(10))].map((b) => ABC[b % ABC.length]).join("");
+    const desc = () => {
+      card.classList.remove("made");
+      url.textContent = `${location.host}/app/#share=…`;
+      what.textContent = [t("wcBook"), !card.classList.contains("nonotes") && t("shN")]
+        .filter(Boolean)
+        .join(" · ");
+    };
+    sw($("#hcNotes"), (on) => {
+      card.classList.toggle("nonotes", !on);
+      desc();
+    });
+    sw($("#hcCover"), (on) => {
+      card.classList.toggle("plain", !on);
+      desc();
+    });
+    $("#hcGo").addEventListener("click", () => {
+      url.textContent = `${location.host}/app/#share=${tok()}`;
+      bump(card, "made");
+    });
+    desc();
+    if (!finePointer || reduce) return;
+    card.addEventListener("pointermove", (e) => {
+      const r = card.getBoundingClientRect();
+      book.style.setProperty("--ty", -24 + ((e.clientX - r.left) / r.width - 0.5) * 36);
+      book.style.setProperty("--tx", 4 - ((e.clientY - r.top) / r.height - 0.5) * 16);
+    });
+    card.addEventListener("pointerleave", () => {
+      book.style.removeProperty("--ty");
+      book.style.removeProperty("--tx");
+    });
+  })();
+
+  (() => {
+    const ph = $("#apPh");
+    if (!ph) return;
+    spin(ph, ph, 6, -18, [-25, 25], 0);
+    $$(".ap-w", ph).forEach((w) => w.addEventListener("click", () => bump(w)));
+  })();
+
   const roll = $("#roll"),
     track = roll.firstElementChild;
   const items = [...track.children];

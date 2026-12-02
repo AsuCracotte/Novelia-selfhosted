@@ -14,7 +14,7 @@
     <link rel="stylesheet" href="/app/fonts/literata.css" />
     <link rel="stylesheet" href="/app/fonts/atkinson-hyperlegible.css" />
     <link rel="stylesheet" href="site.css?v=3.3.6" />
-    <link rel="stylesheet" href="home.css?v=3.3.5" />
+    <link rel="stylesheet" href="home.css?v=3.3.6" />
     <script>
       (function (r) {
         try {
@@ -102,6 +102,7 @@
           <path d="M7 7.5h.01M7 16.5h.01" />
         </symbol>
         <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></symbol>
+        <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" /></symbol>
         <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></symbol>
       </defs>
     </svg>
@@ -409,6 +410,171 @@
             </p>
           </div>
         </div>
+        <div class="wrap two rev">
+          <div class="txt">
+            <p class="label" data-t="c9k">Progresser</p>
+            <h2 class="t" data-t="c9t">Chaque page compte.</h2>
+            <p class="sub2" data-t="f13p"></p>
+          </div>
+          <div class="xcard scard" id="scard" data-rv>
+            <div class="sc-top">
+              <div>
+                <small data-t="scWeek">Cette semaine</small>
+                <b id="scTot">4 h 12</b>
+              </div>
+              <span class="sc-streak" data-t="scStreak">6 jours de suite</span>
+            </div>
+            <div class="sc-stage" id="scStage">
+              <div class="sc-3d" id="sc3d"></div>
+            </div>
+            <div class="sc-day">
+              <b id="scDay"></b>
+              <div class="sc-hours" id="scHours" aria-hidden="true"></div>
+            </div>
+            <div class="sc-badge">
+              <button class="sc-coin" id="scCoin" type="button" aria-label="Badge">
+                <span class="f"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z" /></svg></span
+                ><span class="b">7</span>
+              </button>
+              <div>
+                <small data-t="scBadge">Badge débloqué</small>
+                <b data-t="scBadgeN">Lecteur assidu</b>
+                <span data-t="scBadgeB">7 jours de lecture d’affilée</span>
+              </div>
+            </div>
+            <p class="pc-hint" data-t="scHint">Faites tourner le graphique, touchez un jour.</p>
+          </div>
+        </div>
+        <div class="wrap two">
+          <div class="txt">
+            <p class="label" data-t="c10k">Collectionner</p>
+            <h2 class="t" data-t="c10t">Vos coups de cœur en tête.</h2>
+            <p class="sub2" data-t="f14p"></p>
+          </div>
+          <div class="xcard fcard" id="fcard" data-rv>
+            <div class="wc-chs fc-tabs">
+              <span class="on"><span data-t="fcAll">Tous</span> · 5</span
+              ><span><span data-t="fcFav">Favoris</span> · <em id="fcN">1</em></span>
+            </div>
+            <div class="fc-stage">
+              <div class="fc-shelf" id="fcShelf">
+                <div class="fc-b fav" style="--c: #6652cc; --h: 150px; --w: 34px"><span data-t="wcBook">Le Phare des Brumes</span></div>
+                <div class="fc-b" style="--c: #2f7d6b; --h: 132px; --w: 30px"><span data-t="fb2">L’Herbier d’hiver</span></div>
+                <div class="fc-b" style="--c: #b4533a; --h: 142px; --w: 38px"><span data-t="fb3">Sel et cendres</span></div>
+                <div class="fc-b" style="--c: #27324f; --h: 124px; --w: 28px"><span data-t="fb4">Nuit sur Kyoto</span></div>
+                <div class="fc-b" style="--c: #c9952f; --h: 138px; --w: 32px"><span data-t="fb5">Le Dernier Train</span></div>
+              </div>
+              <div class="fc-plank"></div>
+            </div>
+            <div class="fc-info">
+              <div>
+                <b id="fcTitle"></b>
+                <div class="fc-stars" id="fcStars" role="radiogroup">
+                  <button type="button" role="radio" aria-label="1"></button
+                  ><button type="button" role="radio" aria-label="2"></button
+                  ><button type="button" role="radio" aria-label="3"></button
+                  ><button type="button" role="radio" aria-label="4"></button
+                  ><button type="button" role="radio" aria-label="5"></button>
+                </div>
+              </div>
+              <button type="button" class="fc-fav" id="fcFav">
+                <svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z" /></svg>
+              </button>
+            </div>
+            <p class="pc-hint" data-t="fcHint">Choisissez un livre, mettez-le en favori, notez-le.</p>
+          </div>
+        </div>
+        <div class="wrap two rev">
+          <div class="txt">
+            <p class="label" data-t="c11k">Se concentrer</p>
+            <h2 class="t" data-t="c11t">Un paragraphe à la fois.</h2>
+            <p class="sub2" data-t="f15p"></p>
+            <p class="sub2" data-t="f16p"></p>
+          </div>
+          <div class="xcard ocard" id="ocard" data-rv>
+            <div class="oc-page" id="ocPage">
+              <div class="oc-txt" id="ocTxt">
+                <p data-t="oc1">La lanterne s’éteignit d’un coup, comme un œil qui se ferme.</p>
+                <p data-t="oc2">Margot attendit que ses yeux s’habituent au noir. En bas, la mer cognait contre les rochers.</p>
+                <p data-t="oc3">Sur la dernière ligne de la lettre, une phrase qu’elle n’avait pas vue : « Ne rallume pas avant minuit. »</p>
+                <p data-t="oc4">Elle regarda sa montre. Il était minuit moins deux.</p>
+              </div>
+              <i class="oc-blue" id="ocBlue"></i>
+              <small class="oc-foot" id="ocFoot"></small>
+            </div>
+            <div class="oc-ctl">
+              <button type="button" class="oc-sw" id="ocFocus" aria-pressed="true"><span data-t="ocFocus">Mode focus</span><span class="mini on"></span></button>
+              <button type="button" class="oc-sw" id="ocAuto" aria-pressed="false"><span data-t="ocAuto">Défilement automatique</span><span class="mini"></span></button>
+              <label class="oc-rg"><span data-t="ocLum">Luminosité</span><input type="range" id="ocLum" min="45" max="100" value="100" /></label>
+              <label class="oc-rg"><span data-t="ocBlue">Filtre lumière bleue</span><input type="range" id="ocBl" min="0" max="100" value="0" /></label>
+            </div>
+          </div>
+        </div>
+        <div class="wrap two">
+          <div class="txt">
+            <p class="label" data-t="c12k">Partager</p>
+            <h2 class="t" data-t="c12t">Prêtez un livre en un lien.</h2>
+            <p class="sub2" data-t="f17p"></p>
+          </div>
+          <div class="xcard hcard" id="hcard" data-rv>
+            <div class="hc-row">
+              <div class="hc-book" id="hcBook" aria-hidden="true">
+                <div class="hc-cv"><b data-t="wcBook">Le Phare des Brumes</b><i></i></div>
+                <div class="hc-pg"></div>
+                <span class="hc-n" data-t="shN">12 notes</span>
+              </div>
+              <div class="hc-opts">
+                <button type="button" class="oc-sw" id="hcNotes" aria-pressed="true"><span data-t="shNotes">Avec mes notes</span><span class="mini on"></span></button>
+                <button type="button" class="oc-sw" id="hcCover" aria-pressed="true"><span data-t="shCover">Avec ma couverture</span><span class="mini on"></span></button>
+                <button type="button" class="hc-go" id="hcGo" data-t="shGo">Créer le lien</button>
+              </div>
+            </div>
+            <div class="hc-out" id="hcOut">
+              <div class="hc-link"><svg class="i"><use href="#i-link" /></svg><code id="hcUrl"></code></div>
+              <small data-t="shExp">Expire dans 30 jours</small>
+              <div class="hc-recv">
+                <span class="hc-av">M</span>
+                <div><b data-t="shRecv">Margot vous prête ce livre</b><small id="hcWhat"></small></div>
+                <span class="hc-add" data-t="shAdd">Ajouter à ma bibliothèque</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="wrap two rev">
+          <div class="txt">
+            <p class="label" data-t="c13k">Android</p>
+            <h2 class="t" data-t="c13t">Votre lecture, dès l’écran d’accueil.</h2>
+            <p class="sub2" data-t="f18p"></p>
+          </div>
+          <div class="ap-wrap" id="apWrap" data-rv>
+            <div class="ap-ph" id="apPh" aria-hidden="true">
+              <i class="ap-e" style="--z: -2px"></i><i class="ap-e" style="--z: -4px"></i><i class="ap-e" style="--z: -6px"></i><i class="ap-e" style="--z: -8px"></i><i class="ap-e ap-back" style="--z: -10px"></i>
+              <div class="ap-scr">
+                <div class="ap-bar"><b>9:41</b><span></span></div>
+                <div class="ap-w ap-shelf">
+                  <small data-t="awShelf">Étagère</small>
+                  <div><i style="--c: #6652cc"></i><i style="--c: #2f7d6b"></i><i style="--c: #b4533a"></i><i style="--c: #c9952f"></i></div>
+                </div>
+                <div class="ap-w ap-now">
+                  <i style="--c: #6652cc"></i>
+                  <div><small data-t="awNow">Lecture en cours</small><b data-t="wcBook">Le Phare des Brumes</b><span><em style="width: 64%"></em></span></div>
+                </div>
+                <div class="ap-w ap-st">
+                  <small data-t="awStats">Statistiques de lecture</small>
+                  <p><b>38 min</b><span data-t="awToday">Aujourd’hui</span></p>
+                  <p><b>4 h 12</b><span data-t="awWeek">Semaine</span></p>
+                </div>
+                <div class="ap-w ap-bd">
+                  <small data-t="awBadges">Badges de lecture</small>
+                  <div><i>7</i><i>5</i><i>1</i></div>
+                  <span data-t="awNext">Prochain : 10 livres</span>
+                </div>
+                <div class="ap-dock"><i></i><i></i><i class="nv"></i><i></i></div>
+              </div>
+            </div>
+            <p class="pc-hint" data-t="awHint">Faites pivoter le téléphone.</p>
+          </div>
+        </div>
       </section>
 
       <section id="notes" class="chap">
@@ -630,10 +796,10 @@
         <small>© 2026 Novelia</small>
       </div>
     </footer>
-    <script src="site-i18n.js?v=3.3.5"></script>
+    <script src="site-i18n.js?v=3.3.6"></script>
     <script src="/app/smooth.js?v=2.9.23"></script>
-    <script src="site.js?v=3.3.5"></script>
-    <script src="consent.js?v=3.3.5"></script>
-    <script src="home.js?v=3.3.5"></script>
+    <script src="site.js?v=3.3.6"></script>
+    <script src="consent.js?v=3.3.6"></script>
+    <script src="home.js?v=3.3.6"></script>
   </body>
 </html>
