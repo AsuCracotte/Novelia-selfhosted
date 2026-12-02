@@ -794,6 +794,24 @@
       #viewer {
         will-change: transform;
       }
+      #focusV {
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        gap: var(--lh);
+        pointer-events: none;
+      }
+      #focusV[hidden] {
+        display: none;
+      }
+      #focusV i {
+        flex: 1;
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+        background: color-mix(in srgb, var(--fb) 35%, transparent);
+      }
       #pinch {
         position: absolute;
         left: 50%;
@@ -3445,6 +3463,7 @@
       </div>
       <div id="view">
         <div id="viewer"></div>
+        <div id="focusV" hidden><i></i><i></i></div>
         <div id="ribbon" class="fn-ribbon"></div>
         <div id="pinch"></div>
       </div>
@@ -3548,6 +3567,10 @@
         <div class="row">
           <label for="auto" data-t="autoScroll"></label
           ><span class="switch"><input type="checkbox" id="auto" /><span></span></span>
+        </div>
+        <div class="row">
+          <label for="focus" data-t="focusMode"></label
+          ><span class="switch"><input type="checkbox" id="focus" /><span></span></span>
         </div>
         <div class="row">
           <label for="autoSpeed" data-t="autoSpeed"></label>
@@ -4150,13 +4173,13 @@
     <div id="msg"></div>
     <script src="jszip.min.js"></script>
     <script src="epub.min.js"></script>
-    <script src="notes.js?v=2.9.17"></script>
-    <script src="write.js?v=2.9.17"></script>
-    <script src="voice.js?v=2.9.17"></script>
-    <script src="postit.js?v=2.9.17"></script>
-    <script src="glb.js?v=2.9.17"></script>
-    <script src="stats.js?v=2.9.17"></script>
-    <script src="app.js?v=2.9.17"></script>
+    <script src="notes.js?v=2.9.18"></script>
+    <script src="write.js?v=2.9.18"></script>
+    <script src="voice.js?v=2.9.18"></script>
+    <script src="postit.js?v=2.9.18"></script>
+    <script src="glb.js?v=2.9.18"></script>
+    <script src="stats.js?v=2.9.18"></script>
+    <script src="app.js?v=2.9.18"></script>
     <script src="/consent.js?v=3.3.4"></script>
   </body>
 </html>

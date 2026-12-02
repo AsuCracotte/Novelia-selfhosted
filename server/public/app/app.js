@@ -126,6 +126,7 @@ const TX = {
     margins: "Marges",
     justify: "Texte justifié",
     autoScroll: "Défilement automatique",
+    focusMode: "Mode focus (ligne par ligne)",
     autoSpeed: "Vitesse",
     lightAuto: "Luminosité auto (capteur)",
     bright: "Luminosité",
@@ -560,6 +561,7 @@ const TX = {
     margins: "Margins",
     justify: "Justified text",
     autoScroll: "Auto scroll",
+    focusMode: "Focus mode (line by line)",
     autoSpeed: "Speed",
     lightAuto: "Auto brightness (sensor)",
     bright: "Brightness",
@@ -980,6 +982,7 @@ const DEFAULTS = {
   bright: 100,
   warm: 6500,
   lightAuto: false,
+  focus: false,
 };
 let db,
   S = Object.assign({ ...DEFAULTS, updated: 0 }, JSON.parse(localStorage.noveliaS || "{}")),
@@ -3652,8 +3655,9 @@ function veil() {
 }
 const css = () => {
   const f = S.font ? `"${S.font}",serif` : "",
-    sc = S.flow === "scrolled";
-  return `html,body{background:${S.bg} !important;color:${S.fg} !important}html{font-size:${S.size}px !important}
+    sc = S.flow === "scrolled",
+    fp = sc && S.focus ? Math.round(($("view").clientHeight - S.size * S.line) / 2) : 0;
+  return `${fp ? `body{padding-top:${fp}px !important;padding-bottom:${fp}px !important}` : ""}html,body{background:${S.bg} !important;color:${S.fg} !important}html{font-size:${S.size}px !important}
 body{font-size:1em !important;line-height:${S.line} !important;${sc ? `padding:0 ${S.margin}px !important;box-sizing:border-box;` : ""}}
 body *{color:${S.fg} !important;background-color:transparent !important;${f ? `font-family:${f} !important;` : ""}}
 p,li,div,blockquote{font-size:1em !important;line-height:${S.line} !important}${S.justify ? "p{text-align:justify !important;hyphens:auto}" : ""}a,a *{color:${dark(S.bg) ? "#a798ff" : "#5a47c4"} !important}
@@ -3764,6 +3768,10 @@ function autoRun(on) {
 }
 const ctl = () => {
   $("auto").checked = auto;
+  $("focus").checked = !!S.focus;
+  $("focusV").hidden = !(S.focus && S.flow === "scrolled");
+  $("focusV").style.setProperty("--lh", S.size * S.line * 1.3 + "px");
+  $("focusV").style.setProperty("--fb", S.bg);
   $("autoSpeed").value = S.autoSpeed;
   $("oAuto").textContent = S.autoSpeed;
   $("lightRow").hidden = !hasLux();
@@ -3814,6 +3822,23 @@ const ctl = () => {
 };
 ctl();
 $("auto").onchange = (e) => autoRun(e.target.checked);
+$("focus").onchange = (e) => {
+  S.focus = e.target.checked;
+  if (S.focus) S.flow = "scrolled";
+  ctl();
+  setS();
+};
+function focusStep(d) {
+  const c = rend?.manager?.container;
+  if (!c || !S.focus || S.flow !== "scrolled") return false;
+  c.scrollTop += d * S.size * S.line;
+  return true;
+}
+const focusWheel = (e) => {
+  if (Math.abs(e.deltaY) < 1 || !focusStep(Math.sign(e.deltaY))) return;
+  e.preventDefault();
+  e.stopPropagation();
+};
 $("bright").oninput = (e) => {
   S.bright = +e.target.value;
   ctl();
@@ -3940,6 +3965,7 @@ function setS(remote) {
     "indent",
     "weight",
     "letter",
+    "focus",
   ].some((k) => old[k] !== S[k]);
   old = { ...S };
   if (lay) {
@@ -4080,6 +4106,7 @@ function build(cfi) {
     ["wheel", "touchstart", "mousedown", "keydown"].forEach((e) =>
       c.document.addEventListener(e, unpin, { passive: true }),
     );
+    c.document.addEventListener("wheel", focusWheel, { passive: false });
   });
   rend.on("relocated", (l) => {
     if (l.start.cfi !== loc?.start.cfi) {
@@ -4143,6 +4170,7 @@ const unpin = () => {
 ["wheel", "touchstart", "mousedown", "keydown"].forEach((e) =>
   $("viewer").addEventListener(e, unpin, { capture: true, passive: true }),
 );
+$("viewer").addEventListener("wheel", focusWheel, { capture: true, passive: false });
 
 function place(x) {
   const m = rend?.manager,
@@ -4161,6 +4189,8 @@ function keys(e) {
   if (e.key === "Escape" && !$("bk3").hidden) return b3close();
   if (!rend || !$("rd").classList.contains("on")) return;
   const pg = S.flow !== "scrolled";
+  if ((e.key === "ArrowDown" || e.key === "ArrowUp") && focusStep(e.key === "ArrowUp" ? -1 : 1))
+    return e.preventDefault();
   if (e.key === "ArrowRight" || e.key === "PageDown") pg ? turn(1) : rend.next();
   if (e.key === "ArrowLeft" || e.key === "PageUp") pg ? turn(-1) : rend.prev();
   if (e.key === "Escape") {
@@ -6218,7 +6248,7 @@ async function doSync() {
 }
 $("bSync").onclick = doSync;
 
-const APPV = "2.9.17";
+const APPV = "2.9.18";
 $("appV").textContent = "Novelia " + APPV;
 let updShown = false;
 function updBar(txt, label, go) {
