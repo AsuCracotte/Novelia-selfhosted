@@ -1,8 +1,9 @@
-const C = "novelia-app-v55",
+const C = "novelia-app-v56",
   F = [
     "./",
     "index.html",
     "app.js",
+    "smooth.js",
     "notes.js",
     "write.js",
     "voice.js",

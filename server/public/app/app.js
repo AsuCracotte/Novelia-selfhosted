@@ -4107,6 +4107,7 @@ function build(cfi) {
       c.document.addEventListener(e, unpin, { passive: true }),
     );
     c.document.addEventListener("wheel", focusWheel, { passive: false });
+    c.document.addEventListener("wheel", (e) => S.flow === "scrolled" && window.smoothWheel?.(e, rend?.manager?.container), { passive: false });
   });
   rend.on("relocated", (l) => {
     if (l.start.cfi !== loc?.start.cfi) {
@@ -6248,7 +6249,7 @@ async function doSync() {
 }
 $("bSync").onclick = doSync;
 
-const APPV = "2.9.18";
+const APPV = "2.9.19";
 $("appV").textContent = "Novelia " + APPV;
 let updShown = false;
 function updBar(txt, label, go) {
