@@ -1,4 +1,4 @@
-const C = "novelia-app-v59",
+const C = "novelia-app-v60",
   F = [
     "./",
     "index.html",
@@ -59,12 +59,18 @@ self.addEventListener("fetch", (e) => {
   e.respondWith(
     fetch(e.request, { cache: "no-cache" })
       .then((r) => {
+        if (r.status >= 500) throw r;
         if (r.ok) {
           const c = r.clone();
           caches.open(C).then((x) => x.put(e.request, c));
         }
         return r;
       })
-      .catch(() => caches.match(e.request).then((r) => r || caches.match("index.html"))),
+      .catch((r) =>
+        caches
+          .match(e.request)
+          .then((c) => c || caches.match("index.html"))
+          .then((c) => c || (r instanceof Response ? r : Response.error())),
+      ),
   );
 });
