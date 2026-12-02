@@ -151,6 +151,14 @@ test("note du livre : la plus récente gagne, un client sans note ne l'efface pa
   assert.deepEqual(mergeState(null, { hash: "h" }).review, { stars: 0, text: "", updated: 0 });
 });
 
+test("favori : le plus récent gagne, un client sans favori ne l'efface pas", () => {
+  const a = mergeState(null, { hash: "h", fav: { on: true, updated: 5 } });
+  assert.equal(mergeState(a, { hash: "h" }).fav.on, true);
+  assert.equal(mergeState(a, { hash: "h", fav: { on: false, updated: 2 } }).fav.on, true);
+  assert.equal(mergeState(a, { hash: "h", fav: { on: false, updated: 9 } }).fav.on, false);
+  assert.deepEqual(mergeState(null, { hash: "h" }).fav, { on: false, updated: 0 });
+});
+
 test("stats : deux appareils et un renvoi plus ancien ne font rien perdre", () => {
   const { mergeStats } = require("../src/merge");
   let s = mergeStats({}, { phone: { "2026-11-24": [600, 12] } });

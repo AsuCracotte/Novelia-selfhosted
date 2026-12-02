@@ -406,6 +406,11 @@ const TX = {
     autoReading: "En cours",
     autoUnread: "Non lus",
     autoDone: "Terminés",
+    autoFav: "Favoris",
+    favAdd: "Ajouter aux favoris",
+    favDel: "Retirer des favoris",
+    favAdded: "Ajouté aux favoris",
+    favRemoved: "Retiré des favoris",
     markedDone: "Rangé dans « Terminés »",
     markedUnread: "Rangé dans « Non lus »",
     autoTip: "Catégorie automatique",
@@ -834,6 +839,11 @@ const TX = {
     autoReading: "Reading",
     autoUnread: "Unread",
     autoDone: "Finished",
+    autoFav: "Favorites",
+    favAdd: "Add to favorites",
+    favDel: "Remove from favorites",
+    favAdded: "Added to favorites",
+    favRemoved: "Removed from favorites",
     markedDone: "Moved to “Finished”",
     markedUnread: "Moved to “Unread”",
     autoTip: "Automatic category",
@@ -1162,13 +1172,15 @@ const AUTO = [
   ["@unread", "unread", "autoUnread"],
   ["@done", "done", "autoDone"],
 ];
-const autoCols = (all) =>
-  AUTO.map(([id, st, k]) => ({
+const autoCols = (all) => [
+  { id: "@fav", name: t("autoFav"), auto: true, books: all.filter((b) => b.fav).map((b) => b.hash) },
+  ...AUTO.map(([id, st, k]) => ({
     id,
     name: t(k),
     auto: true,
     books: all.filter((b) => statusOf(b) === st).map((b) => b.hash),
-  }));
+  })),
+];
 const newId = () =>
   [...crypto.getRandomValues(new Uint8Array(10))]
     .map((b) => "abcdefghijklmnopqrstuvwxyz0123456789"[b % 36])
@@ -1584,7 +1596,7 @@ function card(b) {
   if (p > 0.98) c.insertAdjacentHTML("afterbegin", `<span class="badge">${t("finished")}</span>`);
   c.insertAdjacentHTML(
     "beforeend",
-    `<button class="more" title="${t("bookOptions")}">${ico("dots")}</button><div class="t">${esc(b.title)}</div><div class="a">${esc(b.author) || "&nbsp;"}</div>${b.reviewStars ? `<div class="rt" role="img" aria-label="${t("starsN", { n: b.reviewStars })}">${"★".repeat(b.reviewStars)}${"☆".repeat(5 - b.reviewStars)}</div>` : ""}${p > 0 && p <= 0.98 ? progHtml(p) : ""}`,
+    `<button class="more" title="${t("bookOptions")}">${ico("dots")}</button><div class="t">${b.fav ? `<span class="fv" role="img" aria-label="${t("autoFav")}">★</span>` : ""}${esc(b.title)}</div><div class="a">${esc(b.author) || "&nbsp;"}</div>${b.reviewStars ? `<div class="rt" role="img" aria-label="${t("starsN", { n: b.reviewStars })}">${"★".repeat(b.reviewStars)}${"☆".repeat(5 - b.reviewStars)}</div>` : ""}${p > 0 && p <= 0.98 ? progHtml(p) : ""}`,
   );
   const pressed = longPress(c, () => bookMenu(b.hash));
   c.onclick = () => {
@@ -1735,7 +1747,9 @@ async function render() {
   const base = col ? col.books.map((h) => all.find((b) => b.hash === h)).filter(Boolean) : all;
   const vis = base.filter((b) => !libHidden(b, col)),
     nHid = base.length - vis.length,
-    bs = q ? vis.filter((b) => (b.title + " " + b.author).toLowerCase().includes(q)) : vis;
+    bs = (q ? vis.filter((b) => (b.title + " " + b.author).toLowerCase().includes(q)) : vis).sort(
+      (a, b) => !!b.fav - !!a.fav,
+    );
   const fbtn = `<button class="ib fbtn${lfOn() ? " on" : ""}" id="libF" title="${t("filters")}">${ico("filter")}${lfOn() ? "<i></i>" : ""}</button>`;
   g.innerHTML = "";
   $("hero").innerHTML = "";
@@ -3249,6 +3263,7 @@ async function bookMenu(hash) {
   $("bkUnread").style.display = st === "unread" ? "none" : "";
   fillBookCols(hash);
   fillBkRate(b.reviewStars, b.reviewText);
+  favBtn(!!b.fav);
   show("shBook");
 }
 function rateBox(p, save) {
@@ -3491,6 +3506,23 @@ async function shareLink() {
 }
 addEventListener("hashchange", shareLink);
 $("bkDone").onclick = () => menuHash && markStatus(menuHash, "done");
+function favBtn(on) {
+  const f = $("bkFav");
+  f.classList.toggle("on", on);
+  f.setAttribute("aria-pressed", String(on));
+  f.title = t(on ? "favDel" : "favAdd");
+  f.setAttribute("aria-label", f.title);
+}
+$("bkFav").onclick = async () => {
+  const b = menuHash && (cur && cur.hash === menuHash ? cur : await getB(menuHash));
+  if (!b) return;
+  Object.assign(b, { fav: !b.fav, favUpdated: now() });
+  await putB(b);
+  favBtn(b.fav);
+  render();
+  msg(t(b.fav ? "favAdded" : "favRemoved"));
+  if (dav) dav.push(b).catch(() => {});
+};
 $("bkUnread").onclick = () => menuHash && markStatus(menuHash, "unread");
 async function pickBooks(id) {
   const c = colById(id);
@@ -5188,6 +5220,11 @@ function Api(c) {
         });
         ch = true;
       }
+      const fv = d.fav || {};
+      if ((fv.updated || 0) > (b.favUpdated || 0)) {
+        Object.assign(b, { fav: !!fv.on, favUpdated: fv.updated });
+        ch = true;
+      }
       const cv = d.cover || {};
       if ((cv.updated || 0) > (b.coverUpdated || 0)) {
         if (!cv.custom) {
@@ -5247,6 +5284,7 @@ function Api(c) {
             text: b.reviewText || "",
             updated: b.reviewUpdated || 0,
           },
+          fav: { on: !!b.fav, updated: b.favUpdated || 0 },
           position: { cfi: b.cfi, progress: b.progress || 0, updated: b.posUpdated || 0 },
           cover: { updated: b.coverUpdated || 0, custom: !!b.coverCustom },
           bookmarks: b.bookmarks,
@@ -6298,7 +6336,7 @@ async function doSync() {
 }
 $("bSync").onclick = doSync;
 
-const APPV = "2.9.21";
+const APPV = "2.9.22";
 $("appV").textContent = "Novelia " + APPV;
 let updShown = false;
 function updBar(txt, label, go) {

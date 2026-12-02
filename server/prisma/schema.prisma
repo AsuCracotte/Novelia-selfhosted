@@ -88,6 +88,8 @@ model BookState {
   reviewStars  Int      @default(0)
   reviewText   String   @default("")
   reviewUpdated Float   @default(0)
+  fav          Boolean  @default(false)
+  favUpdated   Float    @default(0)
   updatedAt    DateTime @updatedAt
   user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 

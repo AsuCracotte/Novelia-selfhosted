@@ -32,6 +32,7 @@ function toState(r) {
     cover: { updated: r.coverUpdated || 0, custom: !!r.coverCustom },
     name: { title: r.nameTitle || "", updated: r.nameUpdated || 0 },
     review: { stars: r.reviewStars || 0, text: r.reviewText || "", updated: r.reviewUpdated || 0 },
+    fav: { on: !!r.fav, updated: r.favUpdated || 0 },
     bookmarks: JSON.parse(r.bookmarks),
     highlights: JSON.parse(r.highlights),
     postits: JSON.parse(r.postits || "[]"),
@@ -1085,6 +1086,8 @@ function build(
             reviewStars: 0,
             reviewText: "",
             reviewUpdated: 0,
+            fav: false,
+            favUpdated: 0,
           }
         : {
             title: m.title,
@@ -1103,6 +1106,8 @@ function build(
             reviewStars: m.review.stars,
             reviewText: m.review.text,
             reviewUpdated: m.review.updated,
+            fav: m.fav.on,
+            favUpdated: m.fav.updated,
           };
     api.get("/api/books", async (req) =>
       (await db.bookState.findMany({ where: { userId: req.userId } })).map(toState),
@@ -1142,6 +1147,8 @@ function build(
               updated: num(b.review.updated),
             }
           : undefined;
+      const fav =
+        b.fav && typeof b.fav === "object" ? { on: !!b.fav.on, updated: num(b.fav.updated) } : undefined;
       const m = mergeState(old ? toState(old) : null, {
         ...b,
         hash,
@@ -1153,6 +1160,7 @@ function build(
         cover,
         name,
         review,
+        fav,
       });
       const data = stateData(m);
       await db.bookState.upsert({

@@ -36,6 +36,7 @@ function mergeState(cur, inc) {
       (inc.review?.updated || 0) > (c.review?.updated || 0)
         ? inc.review
         : c.review || { stars: 0, text: "", updated: 0 },
+    fav: (inc.fav?.updated || 0) > (c.fav?.updated || 0) ? inc.fav : c.fav || { on: false, updated: 0 },
   };
 }
 

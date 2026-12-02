@@ -1730,6 +1730,21 @@
         align-items: center;
         margin-bottom: 6px;
       }
+      .bhead .fav {
+        flex: none;
+        margin-left: auto;
+        color: var(--muted);
+      }
+      .bhead .fav.on {
+        color: var(--ac);
+      }
+      .bhead .fav.on svg {
+        fill: currentColor;
+      }
+      .card .t .fv {
+        color: var(--ac);
+        margin-right: 4px;
+      }
       .bhead .cover {
         width: 78px;
         flex: none;
@@ -3692,6 +3707,9 @@
           <h4 id="bkTitle"></h4>
           <p id="bkAuthor"></p>
         </div>
+        <button class="ib fav" id="bkFav" aria-pressed="false">
+          <svg class="i"><use href="#i-star" /></svg>
+        </button>
       </div>
       <div id="bkRate"></div>
       <div class="lbl" data-t="collections"></div>
@@ -4217,14 +4235,14 @@
     <div id="msg"></div>
     <script src="jszip.min.js"></script>
     <script src="epub.min.js"></script>
-    <script src="notes.js?v=2.9.21"></script>
-    <script src="write.js?v=2.9.21"></script>
-    <script src="voice.js?v=2.9.21"></script>
-    <script src="postit.js?v=2.9.21"></script>
-    <script src="glb.js?v=2.9.21"></script>
-    <script src="stats.js?v=2.9.21"></script>
-    <script src="smooth.js?v=2.9.21"></script>
-    <script src="app.js?v=2.9.21"></script>
+    <script src="notes.js?v=2.9.22"></script>
+    <script src="write.js?v=2.9.22"></script>
+    <script src="voice.js?v=2.9.22"></script>
+    <script src="postit.js?v=2.9.22"></script>
+    <script src="glb.js?v=2.9.22"></script>
+    <script src="stats.js?v=2.9.22"></script>
+    <script src="smooth.js?v=2.9.22"></script>
+    <script src="app.js?v=2.9.22"></script>
     <script src="/consent.js?v=3.3.4"></script>
   </body>
 </html>
