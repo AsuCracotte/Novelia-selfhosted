@@ -26,7 +26,7 @@ function activity(p) {
     state = [s(p.author), s(p.page)].filter(Boolean).join(" · ").slice(0, 128),
     cover = typeof p.cover === "string" && /^https:\/\/\S{1,240}$/.test(p.cover) ? p.cover : "";
   return {
-    type: 0,
+    type: 3,
     details: title,
     ...(state && { state: two(state) }),
     ...(Number.isFinite(p.start) && { timestamps: { start: Math.round(p.start) } }),

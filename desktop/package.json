@@ -1,7 +1,7 @@
 {
   "name": "novelia-desktop",
   "productName": "Novelia",
-  "version": "3.1.1",
+  "version": "3.1.2",
   "discordId": "1580960946778669128",
   "description": "Novelia — desktop app (Windows, macOS, Linux) for a self-hosted Novelia server",
   "author": "Novelia contributors",
