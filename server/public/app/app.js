@@ -6537,7 +6537,7 @@ async function doSync() {
 }
 $("bSync").onclick = doSync;
 
-const APPV = "2.9.25";
+const APPV = "2.9.26";
 $("appV").textContent = "Novelia " + APPV;
 let updShown = false;
 function updBar(txt, label, go) {
@@ -6603,6 +6603,14 @@ if (D?.checkUpdate) {
       offerApp(u);
     } else
       msg(u?.current ? t("updNone", { v: u.current }) : t("updNone", { v: "" }).replace("  ", " "));
+  };
+}
+if (window.NoveliaAndroid?.checkUpdate) {
+  const a = $("updLnk");
+  a.hidden = false;
+  a.onclick = (e) => {
+    e.preventDefault();
+    NoveliaAndroid.checkUpdate();
   };
 }
 document.addEventListener("visibilitychange", () => {
