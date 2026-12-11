@@ -6537,8 +6537,9 @@ async function doSync() {
 }
 $("bSync").onclick = doSync;
 
-const APPV = "2.9.26";
-$("appV").textContent = "Novelia " + APPV;
+const APPV = "2.9.27";
+$("appV").textContent =
+  "Novelia " + (/Novelia(?:Android)?\/(\d+\.\d+\.\d+)/.exec(navigator.userAgent)?.[1] || APPV);
 let updShown = false;
 function updBar(txt, label, go) {
   if (updShown) return;
