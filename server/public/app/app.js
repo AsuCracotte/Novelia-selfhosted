@@ -127,6 +127,18 @@ const TX = {
     justify: "Texte justifié",
     autoScroll: "Défilement automatique",
     focusMode: "Mode focus (paragraphe par paragraphe)",
+    discord: "Afficher ma lecture sur Discord",
+    discordTxt:
+      "Votre profil Discord montre le titre, la page et le temps de lecture. Avec un compte, la couverture du livre est mise en ligne sur une adresse secrète le temps de la lecture.",
+    discordPage: "Page {n} sur {m}",
+    lookT: "Définition et traduction",
+    lookDef: "Définition",
+    lookTr: "Traduction",
+    lookNone: "Rien trouvé.",
+    lookLogin: "Connectez-vous pour voir la définition et la traduction ici.",
+    lookFail: "Recherche impossible pour le moment.",
+    lookWait: "Recherche…",
+    lookWeb: "Traduire sur le web",
     autoSpeed: "Vitesse",
     lightAuto: "Luminosité auto (capteur)",
     bright: "Luminosité",
@@ -567,6 +579,18 @@ const TX = {
     justify: "Justified text",
     autoScroll: "Auto scroll",
     focusMode: "Focus mode (paragraph by paragraph)",
+    discord: "Show my reading on Discord",
+    discordTxt:
+      "Your Discord profile shows the title, page and reading time. With an account, the book cover is put online at a secret address while you read.",
+    discordPage: "Page {n} of {m}",
+    lookT: "Definition and translation",
+    lookDef: "Definition",
+    lookTr: "Translation",
+    lookNone: "Nothing found.",
+    lookLogin: "Sign in to see the definition and translation here.",
+    lookFail: "Search unavailable right now.",
+    lookWait: "Searching…",
+    lookWeb: "Translate on the web",
     autoSpeed: "Speed",
     lightAuto: "Auto brightness (sensor)",
     bright: "Brightness",
@@ -993,6 +1017,7 @@ const DEFAULTS = {
   warm: 6500,
   lightAuto: false,
   focus: false,
+  discord: false,
 };
 let db,
   S = Object.assign({ ...DEFAULTS, updated: 0 }, JSON.parse(localStorage.noveliaS || "{}")),
@@ -3661,6 +3686,7 @@ function outer() {
   if (mf && /^#[0-9a-f]{6}$/i.test(S.bg)) mf.href = "manifest.json?c=" + S.bg.slice(1);
   document.querySelector("meta[name=theme-color]").content = S.bg;
   window.NoveliaAndroid?.setBar?.(S.bg);
+  window.noveliaDesktop?.setBar?.(S.bg, S.fg);
   veil();
 }
 let lux = null;
@@ -3802,7 +3828,9 @@ const ctl = () => {
   $("auto").checked = auto;
   $("focus").checked = !!S.focus;
   $("focusV").hidden = !(S.focus && S.flow === "scrolled");
-  $("focusV").style.setProperty("--lh", S.size * S.line * 1.3 + "px");
+  if (!$("focusV").style.getPropertyValue("--lh"))
+    $("focusV").style.setProperty("--lh", S.size * S.line * 1.3 + "px");
+  $("discord").checked = !!S.discord;
   $("focusV").style.setProperty("--fb", S.bg);
   $("autoSpeed").value = S.autoSpeed;
   $("oAuto").textContent = S.autoSpeed;
@@ -3863,6 +3891,7 @@ $("focus").onchange = (e) => {
 };
 const PARA = "p,h1,h2,h3,h4,h5,h6,li,blockquote,pre,figure,dt,dd,tr";
 let focusAt = null,
+  focusFix = 0,
   focusT = 0;
 function focusParas(c) {
   const cr = c.getBoundingClientRect(),
@@ -3887,29 +3916,48 @@ function focusStep(d) {
     mid = c.scrollTop + H / 2;
   if (!ps.length) return true;
   const L = S.size * S.line,
-    go = (top) =>
-      c.scrollTo({ top, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }),
-    lo = (p) => p.top - L * 0.3,
-    hi = (p) => Math.max(lo(p), p.top + p.h + L * 0.3 - H),
-    big = (p) => p.h > H - 2 * L;
+    W = document.documentElement.classList.contains("phone")
+      ? (Math.floor((H * 0.6) / L) + 0.6) * L
+      : H,
+    pad = L * 0.3 + (H - W) / 2,
+    go = (top) => {
+      const to = () =>
+        c.scrollTo({ top, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      to();
+      clearTimeout(focusFix);
+      const p = focusAt;
+      if (top > c.scrollHeight - H + 2) focusFix = setTimeout(() => p === focusAt && to(), 700);
+    },
+    lo = (p) => p.top - pad,
+    hi = (p) => Math.max(lo(p), p.top + p.h + pad - H),
+    big = (p) => p.h + L * 0.6 > W;
   const stale = !focusAt || mid < focusAt.top - H / 2 || mid > focusAt.top + focusAt.h + H / 2;
   if (!stale && d && big(focusAt)) {
     const t = c.scrollTop;
     if (d > 0 ? t < hi(focusAt) - 1 : t > lo(focusAt) + 1)
-      return go(Math.max(lo(focusAt), Math.min(hi(focusAt), t + d * (H - 2 * L)))), true;
+      return go(Math.max(lo(focusAt), Math.min(hi(focusAt), t + d * Math.max(L, Math.floor(W / L - 2) * L)))), true;
   }
-  const ref = stale ? null : focusAt.top;
-  let i = ps.findIndex((p) => (ref != null ? Math.abs(p.top - ref) < 2 : p.top + p.h > mid));
+  let i = stale ? -1 : ps.findIndex((p) => Math.abs(p.top - focusAt.top) < 2);
+  if (i < 0) i = ps.findIndex((p) => p.top + p.h > mid);
   if (i < 0) i = ps.length - 1;
   if (!stale) {
     if (!ps[i + d]) return go(c.scrollTop + (d * H) / 2), (focusAt = null), true;
     i += d;
   }
   const p = (focusAt = ps[i]);
-  $("focusV").style.setProperty("--lh", Math.min(p.h, H) + L * 0.6 + "px");
+  $("focusV").style.setProperty("--lh", Math.min(p.h + L * 0.6, W) + "px");
   go(big(p) ? (d < 0 ? hi(p) : lo(p)) : p.top + p.h / 2 - H / 2);
   return true;
 }
+let focusRs;
+new ResizeObserver(() => {
+  clearTimeout(focusRs);
+  focusRs = setTimeout(() => {
+    if (focusAt && focusAt.h > $("view").clientHeight / 2) return;
+    focusAt = null;
+    focusStep(0);
+  }, 350);
+}).observe($("view"));
 const focusWheel = (e) => {
   if (Math.abs(e.deltaY) < 1 || !S.focus || S.flow !== "scrolled") return;
   if (Date.now() - focusT > 250 && focusStep(Math.sign(e.deltaY))) focusT = Date.now();
@@ -4442,6 +4490,13 @@ function gestures(c) {
       const p = e.touches[0],
         dx = p.screenX - s.x,
         dy = p.screenY - s.y;
+      if (S.focus && S.flow === "scrolled" && !String(c.window.getSelection() || "")) {
+        if (e.cancelable) e.preventDefault();
+        s.mode = "f";
+        s.dx = dx;
+        s.dy = dy;
+        return;
+      }
       if (!s.mode) {
         if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
         if (String(c.window.getSelection() || "") || S.flow !== "paginated") {
@@ -4473,6 +4528,11 @@ function gestures(c) {
           ctl();
           setS();
         }
+        return;
+      }
+      if (g.mode === "f") {
+        if (Math.max(Math.abs(g.dx), Math.abs(g.dy)) > 10) G.at = Date.now();
+        if (Math.abs(g.dy) > 30 && Math.abs(g.dy) > Math.abs(g.dx)) focusStep(g.dy < 0 ? 1 : -1);
         return;
       }
       if (g.mode === "h") {
@@ -4634,8 +4694,56 @@ function report() {
   $("ribbon").classList.toggle("on", on);
   putB(cur);
   pushSoon();
+  presence(page, book.locations.total + 1);
   if ($("shToc").classList.contains("on")) list();
 }
+const pres = { hash: null, start: 0, cover: "" };
+async function presence(page, total) {
+  const D = window.noveliaDesktop;
+  if (!D?.discord) return;
+  if (!S.discord || !cur) {
+    if (!pres.hash) return;
+    pres.hash = null;
+    D.presence(null);
+    return dav?.presenceCover(null).catch(() => {});
+  }
+  const b = cur;
+  const send = () =>
+    S.discord &&
+    cur === b &&
+    D.presence({
+      title: b.title || t("untitled"),
+      author: b.author || "",
+      page: pres.page,
+      start: pres.start,
+      cover: pres.cover,
+    });
+  pres.page = total > 1 ? t("discordPage", { n: page, m: total }) : "";
+  if (pres.hash !== b.hash) {
+    Object.assign(pres, { hash: b.hash, start: Date.now(), cover: "" });
+    const c = curCover(b);
+    if (dav && c)
+      try {
+        const im = await createImageBitmap(c),
+          k = Math.min(1, 512 / Math.max(im.width, im.height)),
+          cv = document.createElement("canvas");
+        cv.width = im.width * k;
+        cv.height = im.height * k;
+        cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
+        const bl = await new Promise((ok) => cv.toBlob(ok, "image/jpeg", 0.8)),
+          u = (await dav.presenceCover(bl)).url;
+        if (pres.hash === b.hash) pres.cover = u;
+      } catch (e) {}
+  }
+  send();
+}
+$("dcGroup").hidden = !window.noveliaDesktop?.discord;
+$("discord").onchange = (e) => {
+  S.discord = e.target.checked;
+  save();
+  if (rend && S.discord) report();
+  else presence();
+};
 let setPct = () => {};
 function refreshTrack() {
   if (!book || !cur) return;
@@ -4704,10 +4812,90 @@ selPin.onclick = () => {
   }
 };
 sel.append(selPin);
+const selLook = document.createElement("button");
+selLook.className = "x";
+selLook.innerHTML = ico("search");
+selLook.title = t("lookT");
+selLook.setAttribute("aria-label", t("lookT"));
+selLook.onclick = () => pending?.text && look(pending.text);
+sel.append(selLook);
+let lookN = 0;
+function lookSenses(html, lang) {
+  const d = new DOMParser().parseFromString(html, "text/html"),
+    secs = [...d.querySelectorAll("section")].filter((s) => s.querySelector(":scope > h2"));
+  let name = "";
+  try {
+    name = new Intl.DisplayNames([LANG], { type: "language" }).of(lang).toLowerCase();
+  } catch (e) {}
+  const sec =
+    secs.find((s) => s.querySelector("h2").textContent.trim().toLowerCase() === name) || secs[0];
+  const out = [];
+  for (const ol of sec?.querySelectorAll("ol") || []) {
+    if (ol.closest("li") || /references/.test(ol.className)) continue;
+    const items = [...ol.children]
+      .map((li) => {
+        li.querySelectorAll("ul,ol,dl,style,sup").forEach((x) => x.remove());
+        return li.textContent.replace(/\s+/g, " ").trim();
+      })
+      .filter(Boolean)
+      .slice(0, 5);
+    const head = ol.closest("section")?.querySelector("h3,h4,h5")?.textContent.trim() || "";
+    if (items.length && out.push({ head, items }) === 3) break;
+  }
+  return out;
+}
+async function look(text) {
+  const n = ++lookN,
+    q = text.slice(0, 500),
+    from = String(book?.package?.metadata?.language || book?.packaging?.metadata?.language || "")
+      .slice(0, 2)
+      .toLowerCase(),
+    out = $("lkOut"),
+    put = (tag, txt, cls) => {
+      const e = document.createElement(tag);
+      e.textContent = txt;
+      if (cls) e.className = cls;
+      out.append(e);
+      return e;
+    };
+  $("lkQ").textContent = q.length > 120 ? q.slice(0, 120) + "…" : q;
+  $("lkWiki").href = `https://${LANG}.wiktionary.org/wiki/` + encodeURIComponent(q);
+  $("lkWiki").hidden = q.split(/\s+/).length > 3;
+  $("lkWeb").href =
+    `https://translate.google.com/?sl=auto&tl=${LANG}&op=translate&text=` + encodeURIComponent(q);
+  out.textContent = "";
+  put("p", t(dav ? "lookWait" : "lookLogin"), "mut");
+  show("shLook");
+  if (!dav) return;
+  let r = null;
+  try {
+    r = await dav.lookup({ q, ui: LANG, from });
+  } catch (e) {}
+  if (n !== lookN) return;
+  out.textContent = "";
+  if (!r) return put("p", t("lookFail"), "mut");
+  const senses = r.def ? lookSenses(r.def.html, from || LANG) : [],
+    plain = (h) => new DOMParser().parseFromString(h, "text/html").body.textContent.trim();
+  if (senses.length) {
+    put("div", t("lookDef"), "lbl");
+    $("lkWiki").href = `https://${LANG}.wiktionary.org/wiki/` + encodeURIComponent(r.def.word);
+    for (const s of senses) {
+      put("b", s.head);
+      const ol = put("ol", "");
+      for (const x of s.items) ol.append(Object.assign(document.createElement("li"), { textContent: x }));
+    }
+  }
+  const tr = r.tr && plain(r.tr.text);
+  if (tr) {
+    put("div", `${t("lookTr")} (${r.tr.to})`, "lbl");
+    put("p", tr);
+  }
+  if (!senses.length && !tr) put("p", t("lookNone"), "mut");
+}
 function showSel(x, y, d) {
   pending = d;
   del.style.display = d.text ? "none" : "grid";
-  selPin.style.display = d.text ? "grid" : "none";
+  selPin.style.display = selLook.style.display = d.text ? "grid" : "none";
   sel.style.display = "flex";
   sel.style.left =
     Math.max(8, Math.min(innerWidth - sel.offsetWidth - 8, x - sel.offsetWidth / 2)) + "px";
@@ -4779,6 +4967,7 @@ const sheets = [
   "shMobile",
   "shShare",
   "shLr",
+  "shLook",
 ];
 function show(id) {
   hideSel?.();
@@ -4811,10 +5000,13 @@ $("scrim").onclick = () => {
   }
   show(null);
 };
-$("bSet").onclick = () => {
+const openLook = (home) => {
+  $("shSet").classList.toggle("home", home);
   ctl();
   show("shSet");
 };
+$("bSet").onclick = () => openLook(false);
+$("bLook").onclick = () => openLook(true);
 $("bToc").onclick = () => {
   show("shToc");
   list();
@@ -4914,6 +5106,7 @@ async function closeBook() {
     await dav?.push(cur);
   } catch (e) {}
   cur = null;
+  presence();
   render();
 }
 $("bBack").onclick = closeBook;
@@ -5478,6 +5671,14 @@ function Api(c) {
           writer?.remote(x.id);
         }
     },
+    lookup: (q) => jf("/api/lookup?" + new URLSearchParams(q)),
+    presenceCover: (b) =>
+      jf(
+        "/api/presence/cover",
+        b
+          ? { method: "PUT", headers: { "Content-Type": "image/jpeg" }, body: b }
+          : { method: "DELETE" },
+      ),
     ttsVoices: () => jf("/api/tts/voices"),
     ttsWarm: (voice) => P("/api/tts/warm", { voice }),
     async tts(voice, text) {
@@ -6336,7 +6537,7 @@ async function doSync() {
 }
 $("bSync").onclick = doSync;
 
-const APPV = "2.9.24";
+const APPV = "2.9.25";
 $("appV").textContent = "Novelia " + APPV;
 let updShown = false;
 function updBar(txt, label, go) {

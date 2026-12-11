@@ -1,4 +1,4 @@
-const C = "novelia-app-v61",
+const C = "novelia-app-v62",
   F = [
     "./",
     "index.html",

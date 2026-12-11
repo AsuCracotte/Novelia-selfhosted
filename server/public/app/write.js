@@ -787,7 +787,7 @@ ${d.desc ? `<dc:description>${xesc(d.desc)}</dc:description>` : ""}<meta propert
 .fw-btn{border:0;border-radius:999px;padding:9px 16px;background:var(--soft);font-weight:600;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;transition:filter .15s,transform .1s}
 .fw-btn:active{transform:scale(.97)}.fw-btn.pri{background:var(--ac);color:var(--acfg)}.fw-btn.pri:hover{filter:brightness(1.08)}.fw-btn.danger{color:#d33}
 .fw-sp{flex:1}
-.fw-lh,.fw-top{display:flex;align-items:center;gap:6px;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;border-bottom:1px solid var(--line);flex:none}
+.fw-lh,.fw-top{display:flex;align-items:center;gap:6px;padding:calc(var(--sat) + 10px) 16px 10px;border-bottom:1px solid var(--line);flex:none}
 .fw-lh h2{margin:0 0 0 4px;font:500 22px/1.2 var(--serif)}
 .fw-list{flex:1;overflow:auto}
 .fw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:26px 22px;padding:26px 28px 60px;max-width:1240px;margin:0 auto}
@@ -844,7 +844,7 @@ ${d.desc ? `<dc:description>${xesc(d.desc)}</dc:description>` : ""}<meta propert
 .fw-menu kbd{font:12px system-ui,sans-serif;color:var(--muted);background:var(--soft);border-radius:6px;padding:1px 6px}.fw-menu .k{color:var(--ac);display:grid}
 .fw-menu .gl{font:16px/1 Georgia,serif;width:20px;text-align:center}.fw-menu button:focus-visible{outline:2px solid var(--ac);outline-offset:-2px}
 .fw-scrim{position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.28)}
-.fw-sheet{position:fixed;z-index:56;right:0;top:0;bottom:0;width:min(440px,100%);background:var(--bg);overflow:auto;padding:calc(env(safe-area-inset-top) + 18px) 24px 30px;box-shadow:-20px 0 60px rgba(0,0,0,.18);overscroll-behavior:contain}
+.fw-sheet{position:fixed;z-index:56;right:0;top:0;bottom:0;width:min(440px,100%);background:var(--bg);overflow:auto;padding:calc(var(--sat) + 18px) 24px 30px;box-shadow:-20px 0 60px rgba(0,0,0,.18);overscroll-behavior:contain}
 .fw-sheet h3{font:500 22px/1.2 var(--serif);margin:0;flex:1}.fw-sheet h4{margin:26px 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
 .fw-shh{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 .fw-f{display:block;margin:10px 0}.fw-f span{display:block;font-size:13px;color:var(--muted);margin:0 0 5px 2px}
@@ -866,7 +866,7 @@ ${d.desc ? `<dc:description>${xesc(d.desc)}</dc:description>` : ""}<meta propert
 .fw-sw input:checked+span{background:var(--ac)}.fw-sw input:checked+span::after{transform:translateX(18px)}
 .fw-tbtn{display:none}
 @media (max-width:820px){
- .fw-tbtn{display:grid}.fw-side{position:fixed;z-index:50;left:0;top:0;bottom:0;width:min(300px,86%);transform:translateX(-102%);transition:transform .25s cubic-bezier(.2,.8,.2,1);box-shadow:20px 0 60px rgba(0,0,0,.2);padding-top:env(safe-area-inset-top)}
+ .fw-tbtn{display:grid}.fw-side{position:fixed;z-index:50;left:0;top:0;bottom:0;width:min(300px,86%);transform:translateX(-102%);transition:transform .25s cubic-bezier(.2,.8,.2,1);box-shadow:20px 0 60px rgba(0,0,0,.2);padding-top:var(--sat)}
  .fw.side .fw-side{transform:none}.fw-page{padding:26px 20px 40vh}.fw-cti{font-size:26px}.fw-grid{grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:22px 16px;padding:20px 16px 60px}
  .fw-top .hide-s{display:none}.fw-lh .fw-btn span{display:none}.fw-lh .fw-btn{padding:9px 11px}
 }`;

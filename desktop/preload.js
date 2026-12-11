@@ -11,6 +11,9 @@ ipcRenderer.on("novelia:file", (_e, { name, data }) => {
 let onProg = null;
 ipcRenderer.on("novelia:progress", (_e, p) => onProg && onProg(p));
 contextBridge.exposeInMainWorld("noveliaDesktop", {
+  discord: ipcRenderer.sendSync("novelia:discord"),
+  presence: (p) => ipcRenderer.send("novelia:presence", p),
+  setBar: (bg, fg) => ipcRenderer.send("novelia:bar", bg, fg),
   retry: () => ipcRenderer.send("novelia:retry"),
 
   checkUpdate: () => ipcRenderer.invoke("novelia:checkUpdate"),

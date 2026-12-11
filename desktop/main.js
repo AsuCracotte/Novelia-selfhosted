@@ -13,6 +13,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
 const { spawn } = require("node:child_process");
+const { Discord } = require("./discord");
 
 app.commandLine.appendSwitch("enable-prefer-compositing-to-lcd-text");
 
@@ -34,6 +35,9 @@ try {
 } catch (e) {}
 const STATE = path.join(app.getPath("userData"), "window.json");
 const isMac = process.platform === "darwin";
+
+const discord = Discord(process.env.NOVELIA_DISCORD_ID || require("./package.json").discordId);
+const BAR = 34;
 
 let win = null;
 let pending = [];
@@ -101,6 +105,14 @@ function createWindow() {
     show: false,
     backgroundColor: nativeTheme.shouldUseDarkColors ? "#1e1f24" : "#fbfbfa",
     autoHideMenuBar: true,
+    titleBarStyle: "hidden",
+    titleBarOverlay: isMac
+      ? { height: BAR }
+      : {
+          color: nativeTheme.shouldUseDarkColors ? "#1e1f24" : "#fbfbfa",
+          symbolColor: nativeTheme.shouldUseDarkColors ? "#d6d6d6" : "#222222",
+          height: BAR,
+        },
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
       contextIsolation: true,
@@ -112,7 +124,10 @@ function createWindow() {
   if (st.maximized) win.maximize();
   win.once("ready-to-show", () => win.show());
   ["resize", "move", "close"].forEach((ev) => win.on(ev, saveState));
-  win.on("closed", () => (win = null));
+  win.on("closed", () => {
+    win = null;
+    discord.set(null);
+  });
 
   win.webContents.setWindowOpenHandler(({ url }) => {
     if (/^(https?|mailto):/.test(url)) shell.openExternal(url);
@@ -151,6 +166,15 @@ function createWindow() {
   win.loadURL(SITE);
 }
 
+ipcMain.on("novelia:bar", (_e, color, symbolColor) => {
+  const hex = /^#[0-9a-f]{6}$/i;
+  if (isMac || !win || !hex.test(color) || !hex.test(symbolColor)) return;
+  try {
+    win.setTitleBarOverlay({ color, symbolColor, height: BAR });
+  } catch (e) {}
+});
+ipcMain.on("novelia:discord", (e) => (e.returnValue = discord.on));
+ipcMain.on("novelia:presence", (_e, p) => discord.set(p && typeof p === "object" ? p : null));
 ipcMain.on("novelia:retry", () => win && win.loadURL(SITE));
 
 const newer = (a, b) => {

@@ -1,7 +1,8 @@
 {
   "name": "novelia-desktop",
   "productName": "Novelia",
-  "version": "3.0.3",
+  "version": "3.1.0",
+  "discordId": "",
   "description": "Novelia — desktop app (Windows, macOS, Linux) for a self-hosted Novelia server",
   "author": "Novelia contributors",
   "license": "MIT",
@@ -25,6 +26,7 @@
     "files": [
       "main.js",
       "preload.js",
+      "discord.js",
       "offline.html",
       "icon.png",
       "config.json",

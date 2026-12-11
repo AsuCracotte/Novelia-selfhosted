@@ -7,6 +7,7 @@ const { mergeState, mergeDraft, mergeStats } = require("./merge");
 const { trimWav } = require("./trim");
 const { Tts } = require("./tts");
 const { GoogleTts } = require("./gtts");
+const { lookup } = require("./lookup");
 const { AzureTts } = require("./azuretts");
 const S = require("./security");
 const WA = require("./webauthn");
@@ -279,6 +280,7 @@ function build(
   const atts = AzureTts(azureKey, azureRegion, path.join(dataDir, "tts-cache"));
   const cloud = [gtts, atts];
   const ttsUse = new Map();
+  const presence = new Map();
 
   app.addContentTypeParser(
     "application/epub+zip",
@@ -1208,6 +1210,29 @@ function build(
       return { ok: true };
     });
 
+    api.get("/api/lookup", async (req, reply) => {
+      const { q, ui, from } = req.query;
+      const text = typeof q === "string" ? q.trim().replace(/\s+/g, " ") : "";
+      if (!text || text.length > 500) return fail(reply, 400, "bad_request");
+      if (RL.hit(`lookup:${req.userId}`, 200, 3600)) return tooMany(reply);
+      return lookup(text, ui === "fr" ? "fr" : "en", /^[a-z]{2}$/.test(from) ? from : "");
+    });
+
+    api.put("/api/presence/cover", async (req, reply) => {
+      if (RL.hit(`presence:${req.userId}`, 120, 3600)) return tooMany(reply);
+      if (!Buffer.isBuffer(req.body) || req.body.length > 200 * 1024 || !imgType(req.body))
+        return fail(reply, 400, "image_expected");
+      for (const [k, v] of presence) if (v.user === req.userId) presence.delete(k);
+      const tok = S.randomToken(16);
+      presence.set(tok, { user: req.userId, img: req.body, type: imgType(req.body) });
+      if (presence.size > 200) presence.delete(presence.keys().next().value);
+      return { url: `${appUrl(req).replace(/app\/$/, "")}presence/${tok}` };
+    });
+    api.delete("/api/presence/cover", async (req) => {
+      for (const [k, v] of presence) if (v.user === req.userId) presence.delete(k);
+      return { ok: true };
+    });
+
     const collOf = async (id) =>
       JSON.parse((await db.user.findUnique({ where: { id } })).collections || "[]");
     api.get("/api/collections", async (req) => collOf(req.userId));
@@ -1641,6 +1666,11 @@ function build(
   };
 
   const publicRelease = ({ sha256: _, file: __, ...r }) => r;
+  app.get("/presence/:tok", async (req, reply) => {
+    const p = presence.get(req.params.tok);
+    if (!p) return fail(reply, 404, "no_cover");
+    return reply.type(p.type).header("Cache-Control", "public, max-age=3600").send(p.img);
+  });
   app.get("/api/releases", async (req) =>
     req.query.lite
       ? releases().map(publicRelease)
