@@ -127,6 +127,26 @@ const TX = {
     justify: "Texte justifié",
     autoScroll: "Défilement automatique",
     focusMode: "Mode focus (paragraphe par paragraphe)",
+    nudge: "Rappels de lecture",
+    nudgeTxt: "Une petite notification vers 19 h, seulement si vous n’avez pas encore lu sur ce téléphone aujourd’hui.",
+    nudgeDenied: "Autorisez d’abord les notifications de Novelia dans les réglages d’Android.",
+    nudges: [
+      "📚 Vos livres ont voté|À l’unanimité, ils veulent être ouverts ce soir.",
+      "🧦 Votre marque-page s’ennuie|Il compte les virgules pour passer le temps.",
+      "🕵️ Avis de recherche|Personne disparue en plein chapitre. Vue pour la dernière fois en train de scroller.",
+      "🐛 Aucun ver à signaler|Dans vos livres, le seul rat de bibliothèque qui manque, c’est vous.",
+      "🍿 Meilleur qu’une série|Pas de pub, pas de saison annulée. Juste une page ou deux ?",
+      "😴 Votre oreiller témoigne|« Encore un chapitre », c’est ma phrase préférée.",
+      "🧙 Le héros est bloqué|Sans vous, il ne peut même pas tourner la page.",
+      "📱 Message de votre pouce|J’ai assez scrollé. Je veux tourner des pages.",
+      "🎭 Le méchant prend de l’avance|Pendant que vous ne lisez pas, il prépare son plan.",
+      "🐈 Même un chat ferait un effort|Cinq minutes de lecture, puis retour à la sieste.",
+    ].join("\n"),
+    nudgesB: [
+      "😢 « {b} » se sent seul|Il a rangé ses chapitres tout seul, par ordre de tristesse.",
+      "💔 « {b} » vous a laissé un vu|Et vous n’avez même pas répondu.",
+      "🔔 « {b} » demande de vos nouvelles|On lui dit que vous avez piscine, ou vous passez ?",
+    ].join("\n"),
     discord: "Afficher ma lecture sur Discord",
     discordTxt:
       "Votre profil Discord montre le titre, la page et le temps de lecture ; sur l’accueil, le nombre de livres et le temps lu dans la journée. Avec un compte, la couverture du livre est mise en ligne sur une adresse secrète le temps de la lecture.",
@@ -581,6 +601,26 @@ const TX = {
     justify: "Justified text",
     autoScroll: "Auto scroll",
     focusMode: "Focus mode (paragraph by paragraph)",
+    nudge: "Reading reminders",
+    nudgeTxt: "A little notification around 7 pm, only if you haven’t read on this phone today.",
+    nudgeDenied: "First allow Novelia notifications in Android settings.",
+    nudges: [
+      "📚 Your books took a vote|They unanimously want to be opened tonight.",
+      "🧦 Your bookmark is bored|It has started counting commas.",
+      "🕵️ Missing reader|Last seen scrolling. Please return to your book.",
+      "🐛 No bookworms found|The only one missing from your shelf is you.",
+      "🍿 Better than a series|No ads, no cancelled season. Just a page or two?",
+      "😴 A word from your pillow|“One more chapter” is my favourite sentence.",
+      "🧙 The hero is stuck|Without you, they can’t even turn the page.",
+      "📱 Message from your thumb|Enough scrolling. I want to turn pages.",
+      "🎭 The villain is getting ahead|While you’re not reading, they’re plotting.",
+      "🐈 Even a cat would try harder|Five minutes of reading, then back to napping.",
+    ].join("\n"),
+    nudgesB: [
+      "😢 “{b}” feels lonely|It has sorted its own chapters, by order of sadness.",
+      "💔 “{b}” got left on read|Well, not even read. That’s the problem.",
+      "🔔 “{b}” is asking about you|Shall we say you’re busy, or will you drop by?",
+    ].join("\n"),
     discord: "Show my reading on Discord",
     discordTxt:
       "Your Discord profile shows the title, page and reading time; on the home page, your number of books and today’s reading time. With an account, the book cover is put online at a secret address while you read.",
@@ -1414,6 +1454,18 @@ const resumeBook = (all) =>
   all.find((b) => (b.lastRead || (b.progress || 0) > 0) && (b.progress || 0) < 0.98);
 const wgImg = new Map();
 let wgT;
+let nudgeBook = "";
+const nudgeOn = () => localStorage.noveliaNudge !== "0";
+function nudge(ask) {
+  const [sec, pages] = NoveliaStats.summary().today,
+    b = nudgeBook.replace(/[\n|]/g, " ");
+  window.NoveliaAndroid?.setNudge?.(
+    nudgeOn(),
+    sec >= 60 || pages > 0,
+    t("nudges") + (b ? "\n" + t("nudgesB", { b }) : ""),
+    ask,
+  );
+}
 function widgetSync(all) {
   if (!window.NoveliaAndroid) return;
   clearTimeout(wgT);
@@ -1481,6 +1533,8 @@ function widgetSync(all) {
     if (plan.length < 120) await putD(Infinity);
     const b = resumeBook(all),
       w = NoveliaStats.widgets();
+    nudgeBook = b?.title || "";
+    nudge(true);
     w.progress = b
       ? {
           k: t("resume"),
@@ -4758,6 +4812,18 @@ async function presence(page, total) {
   send();
 }
 setInterval(() => cur || presence(), 60000);
+$("nudgeRow").hidden = !window.NoveliaAndroid?.setNudge;
+$("nudge").checked = nudgeOn();
+$("nudge").onchange = (e) => {
+  localStorage.noveliaNudge = e.target.checked ? "1" : "0";
+  nudge(true);
+};
+window.onNudgeDenied = () => {
+  localStorage.noveliaNudge = "0";
+  $("nudge").checked = false;
+  nudge(false);
+  msg(t("nudgeDenied"));
+};
 $("dcGroup").hidden = !window.noveliaDesktop?.discord;
 $("discord").onchange = (e) => {
   S.discord = e.target.checked;
@@ -4938,7 +5004,10 @@ function drawHl(h) {
   rend.annotations.highlight(
     h.cfi,
     {},
-    (e) => showSel(e.clientX, e.clientY, { cfi: h.cfi }),
+    (e) => {
+      const q = e.currentTarget.getBoundingClientRect();
+      showSel(q.left + q.width / 2, q.bottom, { cfi: h.cfi });
+    },
     "hl",
     { fill: COLORS[h.color] || h.color, "fill-opacity": "0.4", "mix-blend-mode": "multiply" },
   );
@@ -6558,7 +6627,7 @@ async function doSync() {
 }
 $("bSync").onclick = doSync;
 
-const APPV = "2.9.28";
+const APPV = "2.9.29";
 $("appV").textContent =
   "Novelia " + (/Novelia(?:Android)?\/(\d+\.\d+\.\d+)/.exec(navigator.userAgent)?.[1] || APPV);
 let updShown = false;
@@ -6637,6 +6706,7 @@ if (window.NoveliaAndroid?.checkUpdate) {
 }
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) checkUpd();
+  else nudge(false);
 });
 setInterval(checkUpd, 3600e3);
 setTimeout(checkUpd, 4000);
