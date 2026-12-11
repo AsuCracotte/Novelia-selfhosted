@@ -129,8 +129,10 @@ const TX = {
     focusMode: "Mode focus (paragraphe par paragraphe)",
     discord: "Afficher ma lecture sur Discord",
     discordTxt:
-      "Votre profil Discord montre le titre, la page et le temps de lecture. Avec un compte, la couverture du livre est mise en ligne sur une adresse secrète le temps de la lecture.",
+      "Votre profil Discord montre le titre, la page et le temps de lecture ; sur l’accueil, le nombre de livres et le temps lu dans la journée. Avec un compte, la couverture du livre est mise en ligne sur une adresse secrète le temps de la lecture.",
     discordPage: "Page {n} sur {m}",
+    discordHome: "Dans la bibliothèque",
+    discordDay: "{d} de lecture aujourd’hui",
     lookT: "Définition et traduction",
     lookDef: "Définition",
     lookTr: "Traduction",
@@ -581,8 +583,10 @@ const TX = {
     focusMode: "Focus mode (paragraph by paragraph)",
     discord: "Show my reading on Discord",
     discordTxt:
-      "Your Discord profile shows the title, page and reading time. With an account, the book cover is put online at a secret address while you read.",
+      "Your Discord profile shows the title, page and reading time; on the home page, your number of books and today’s reading time. With an account, the book cover is put online at a secret address while you read.",
     discordPage: "Page {n} of {m}",
+    discordHome: "In the library",
+    discordDay: "{d} read today",
     lookT: "Definition and translation",
     lookDef: "Definition",
     lookTr: "Translation",
@@ -1756,7 +1760,11 @@ async function render() {
     added: all.length + RACK.filter((x) => x.kind === "paper" && !x.deleted).length,
     prog: all.length ? all.reduce((a, b) => a + Math.min(1, b.progress || 0), 0) / all.length : 0,
   });
-  if (!cur) NoveliaStats.fresh(msg);
+  if (!cur) {
+    NoveliaStats.fresh(msg);
+    pres.n = all.length;
+    presence();
+  }
   widgetSync(all);
   let col =
     shelf &&
@@ -4697,15 +4705,27 @@ function report() {
   presence(page, book.locations.total + 1);
   if ($("shToc").classList.contains("on")) list();
 }
-const pres = { hash: null, start: 0, cover: "" };
+const pres = { hash: null, start: 0, cover: "", n: null };
+const DISCORD_LOGO =
+  "https://cdn.discordapp.com/app-icons/1580960946778669128/13fe560c826202d5b7a96ea5dabceaca.png?size=512";
 async function presence(page, total) {
   const D = window.noveliaDesktop;
   if (!D?.discord) return;
   if (!S.discord || !cur) {
-    if (!pres.hash) return;
+    const had = pres.hash;
     pres.hash = null;
-    D.presence(null);
-    return dav?.presenceCover(null).catch(() => {});
+    D.presence(
+      S.discord && pres.n != null
+        ? {
+            title: t("discordHome"),
+            author: tn(pres.n, "books1", "booksN"),
+            page: t("discordDay", { d: NoveliaStats.widgets().stats.t }),
+            cover: DISCORD_LOGO,
+          }
+        : null,
+    );
+    if (had) dav?.presenceCover(null).catch(() => {});
+    return;
   }
   const b = cur;
   const send = () =>
@@ -4737,6 +4757,7 @@ async function presence(page, total) {
   }
   send();
 }
+setInterval(() => cur || presence(), 60000);
 $("dcGroup").hidden = !window.noveliaDesktop?.discord;
 $("discord").onchange = (e) => {
   S.discord = e.target.checked;
@@ -6537,7 +6558,7 @@ async function doSync() {
 }
 $("bSync").onclick = doSync;
 
-const APPV = "2.9.27";
+const APPV = "2.9.28";
 $("appV").textContent =
   "Novelia " + (/Novelia(?:Android)?\/(\d+\.\d+\.\d+)/.exec(navigator.userAgent)?.[1] || APPV);
 let updShown = false;
