@@ -46,16 +46,19 @@ test("référencement : en-tête par langue, liens entre langues, fiche schema.o
   assert.match((await app.inject("/download?lang=en")).body, /<title>Download Novelia/);
   assert.equal((await app.inject("/index.html?lang=en")).headers.location, "/?lang=en");
   const sm = (await app.inject("/sitemap.xml")).body;
-  assert.equal((sm.match(/<url>/g) || []).length, 12);
+  assert.equal((sm.match(/<url>/g) || []).length, 14);
   assert.match(sm, /<loc>https:\/\/ex.test\/download\?lang=fr<\/loc>/);
 
   const priv = (await app.inject("/confidentialite?lang=en")).body;
   assert.match(priv, /<title>Privacy policy — Novelia<\/title>/);
-  assert.match(priv, /<h2>Your rights<\/h2>/);
+  assert.match(priv, /<h2 id="droits">Your rights<\/h2>/);
   assert.match((await app.inject("/conditions")).body, /<h2>5\. Partager un livre<\/h2>/);
   const ck = (await app.inject("/cookies?lang=en")).body;
   assert.match(ck, /<title>Cookies and local storage — Novelia<\/title>/);
   assert.match(ck, /<h2>Always on, because it is needed<\/h2>/);
+  const ax = (await app.inject("/accessibilite")).body;
+  assert.match(ax, /<title>Accessibilité — Novelia<\/title>/);
+  assert.match(ax, /<h2>État de conformité<\/h2>/);
   const mn = (await app.inject("/mentions-legales")).body;
   assert.match(mn, /<title>Mentions légales — Novelia<\/title>/);
   assert.match(mn, /<h2>Directrice de la publication<\/h2>/);

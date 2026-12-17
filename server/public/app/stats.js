@@ -95,6 +95,7 @@ window.NoveliaStats = (() => {
   const K = "noveliaStats";
   let DEV = localStorage.noveliaDev;
   if (!DEV) localStorage.noveliaDev = DEV = Math.random().toString(36).slice(2, 12);
+  const off = () => localStorage.noveliaNoStats === "1";
   let S = {};
   try {
     S = JSON.parse(localStorage[K] || "{}") || {};
@@ -109,6 +110,7 @@ window.NoveliaStats = (() => {
     localStorage[K] = JSON.stringify(S);
   };
   const add = (s, p) => {
+    if (off()) return;
     const m = (S[DEV] ||= {}),
       v = (m[day()] ||= [0, 0]);
     v[0] = Math.min(86400, v[0] + s);
@@ -133,6 +135,7 @@ window.NoveliaStats = (() => {
   }, 15000);
 
   const merge = (r) => {
+    if (off()) return;
     for (const [dv, days] of Object.entries(r || {})) {
       const m = (S[dv] ||= {});
       for (const [d, v] of Object.entries(days || {})) {
@@ -291,7 +294,7 @@ window.NoveliaStats = (() => {
 <section class="st-grid">
   <div class="st-card"><h4>${tx("today")}</h4><div class="st-big">${dur(s.today[0])}</div><div>${s.today[1]} ${tx("pg")}</div>${delta(s.today[0], s.yday[0], tx("vsY"))}</div>
   <div class="st-card"><h4>${tx("week")}</h4><div class="st-big">${dur(wk)}</div><div>${wp} ${tx("pg")}</div>${delta(wk, s.prevWeek, tx("vsW"))}${bars(s.week, true)}</div>
-  <div class="st-card"><h4>${tx("cmp")}</h4><div class="st-pick"><input type="date" id="stA" value="${ago(0)}" max="${ago(0)}"><input type="date" id="stB" value="${ago(1)}" max="${ago(0)}"></div><div id="stCmp">${cmp(ago(0), ago(1))}</div></div>
+  <div class="st-card"><h4>${tx("cmp")}</h4><div class="st-pick"><input type="date" id="stA" aria-label="${tx("cmp")} 1" value="${ago(0)}" max="${ago(0)}"><input type="date" id="stB" aria-label="${tx("cmp")} 2" value="${ago(1)}" max="${ago(0)}"></div><div id="stCmp">${cmp(ago(0), ago(1))}</div></div>
   <div class="st-card"><h4>${tx("total")}</h4><div class="st-row">${k(tx("time"), dur(s.sec))}${k(tx("pages"), s.pages.toLocaleString(L()))}${k(tx("done"), tx("of", { a: s.lib.done, b: s.lib.n }))}${k(tx("streak"), s.streak)}</div><div class="st-k">${tx("prog")}</div><div class="prog"><div class="tr"><i style="width:${Math.round(s.lib.prog * 100)}%"></i></div><span>${pctS(s.lib.prog)}</span></div></div>
   <div class="st-card st-day" id="stDay">${detail(ago(0))}</div>
 </section>
@@ -311,6 +314,7 @@ window.NoveliaStats = (() => {
   }
 
   function fresh(toast) {
+    if (off()) return;
     const s = summary();
     let seen = null;
     try {
@@ -366,6 +370,14 @@ window.NoveliaStats = (() => {
     },
     act,
     data: () => S,
+    off,
+    refuse(no) {
+      if (!no) return localStorage.removeItem("noveliaNoStats");
+      localStorage.noveliaNoStats = "1";
+      S = {};
+      localStorage.removeItem(K);
+      localStorage.removeItem("noveliaBadgeSeen");
+    },
     merge,
     setLib(v) {
       lib = v;

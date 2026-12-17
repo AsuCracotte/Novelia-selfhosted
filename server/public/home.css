@@ -1923,10 +1923,10 @@ mark.hl.flash {
   display: grid;
   gap: 8px;
   margin-top: 18px;
-  opacity: 0.4;
+  filter: grayscale(1);
 }
 .hcard.made .hc-out {
-  opacity: 1;
+  filter: none;
 }
 .hc-out small {
   font-size: 12.5px;

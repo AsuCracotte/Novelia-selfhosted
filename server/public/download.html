@@ -13,7 +13,7 @@
     <link rel="stylesheet" href="/app/fonts/fraunces.css" />
     <link rel="stylesheet" href="/app/fonts/literata.css" />
     <link rel="stylesheet" href="/app/fonts/atkinson-hyperlegible.css" />
-    <link rel="stylesheet" href="site.css?v=3.3.9" />
+    <link rel="stylesheet" href="site.css?v=3.4.0" />
     <script>
       (function (r) {
         try {
@@ -38,6 +38,7 @@
     </script>
   </head>
   <body class="dlp">
+    <a class="skip" href="#contenu" data-t="skip">Aller au contenu</a>
     <svg width="0" height="0" style="position: absolute">
       <defs>
         <symbol id="i-win" viewBox="0 0 24 24">
@@ -80,7 +81,7 @@
       </div>
     </header>
 
-    <main class="wrap">
+    <main id="contenu" tabindex="-1" class="wrap">
       <header class="dl-hero">
         <p class="label" data-t="dlK">Téléchargement</p>
         <h1 data-t="dlT">Novelia sur votre appareil</h1>
@@ -93,7 +94,7 @@
             <svg class="i"><use id="recIc" href="#i-win" /></svg>
           </div>
           <div class="tx">
-            <h3 id="recT"></h3>
+            <h3 aria-level="2" id="recT"></h3>
             <p id="recP"></p>
           </div>
           <div class="go">
@@ -110,7 +111,7 @@
           <div class="hd">
             <svg class="i"><use href="#i-win" /></svg>
             <div>
-              <h3>Windows</h3>
+              <h3 aria-level="2">Windows</h3>
               <span data-t="winReq">Windows 10 et 11, 64 bits</span>
             </div>
           </div>
@@ -137,7 +138,7 @@
           <div class="hd">
             <svg class="i"><use href="#i-mac" /></svg>
             <div>
-              <h3>macOS</h3>
+              <h3 aria-level="2">macOS</h3>
               <span data-t="macReq">macOS 13 Ventura ou plus récent</span>
             </div>
           </div>
@@ -172,7 +173,7 @@
           <div class="hd">
             <svg class="i"><use href="#i-linux" /></svg>
             <div>
-              <h3>Linux</h3>
+              <h3 aria-level="2">Linux</h3>
               <span data-t="linReq">Debian, Ubuntu, Mint, Kali… (paquet .deb, 64 bits)</span>
             </div>
           </div>
@@ -198,7 +199,7 @@
           <div class="hd">
             <svg class="i"><use href="#i-phone" /></svg>
             <div>
-              <h3 data-t="apkT">Android (APK)</h3>
+              <h3 aria-level="2" data-t="apkT">Android (APK)</h3>
               <span data-t="apkReq">Android 8 ou plus récent, avec le widget étagère</span>
             </div>
           </div>
@@ -244,7 +245,7 @@
           <div class="hd">
             <svg class="i"><use href="#i-phone" /></svg>
             <div>
-              <h3 data-t="phT">Appli web (Android et iPhone)</h3>
+              <h3 aria-level="2" data-t="phT">Appli web (Android et iPhone)</h3>
               <span data-t="phReq">Depuis le navigateur, sans store</span>
             </div>
           </div>
@@ -312,14 +313,15 @@
             <a href="/cookies" data-t="cookies">Cookies</a>
             <a href="/cookies" data-consent data-t="cookieManage">Gérer les cookies</a>
             <a href="/mentions-legales" data-t="notice">Mentions légales</a>
+            <a href="/accessibilite" data-t="a11y">Accessibilité : non conforme</a>
           </div>
         </nav>
         <small>© 2026 Novelia</small>
       </div>
     </footer>
-    <script src="site-i18n.js?v=3.3.9"></script>
-    <script src="/app/smooth.js?v=3.3.9"></script>
-    <script src="site.js?v=3.3.9"></script>
-    <script src="consent.js?v=3.3.9"></script>
+    <script src="site-i18n.js?v=3.4.0"></script>
+    <script src="/app/smooth.js?v=3.4.0"></script>
+    <script src="site.js?v=3.4.0"></script>
+    <script src="consent.js?v=3.4.0"></script>
   </body>
 </html>

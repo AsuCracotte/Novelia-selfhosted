@@ -53,6 +53,7 @@ window.NoveliaPostit = (() => {
     HMIN = 80,
     WMAX = 520,
     HMAX = 520,
+    WOPEN = 214,
     FXMIN = -0.5,
     FXMAX = 1.5;
   const CSS = `
@@ -74,7 +75,7 @@ window.NoveliaPostit = (() => {
 .fp-ta::placeholder{color:rgba(43,38,32,.5)}
 /* outils, sur le post-it, visibles quand on écrit dedans */
 .fp-tools{display:none;flex:none;align-items:center;gap:4px;padding:4px 22px 6px 8px;border-top:1px solid rgba(0,0,0,.08);flex-wrap:wrap}
-.fp-note:focus-within .fp-tools{display:flex}.fp-note:focus-within .fp-ta{padding-bottom:4px}
+.fp-note:focus-within .fp-tools{display:flex}.fp-note:focus-within .fp-ta{padding-bottom:4px}.fp-note.size .fp-tools{display:none}
 .fp-tools .c{width:16px;height:16px;border-radius:50%;border:1.5px solid rgba(0,0,0,.2);padding:0;cursor:pointer;flex:none}.fp-tools .c.on{box-shadow:0 0 0 2px #2b2620}
 .fp-tools .sp{flex:1}
 .fp-tools .b{width:26px;height:26px;border:0;border-radius:50%;background:rgba(0,0,0,.07);color:inherit;display:grid;place-items:center;cursor:pointer;padding:0;flex:none}
@@ -208,6 +209,7 @@ window.NoveliaPostit = (() => {
         }
       };
 
+      d.addEventListener("focusin", redraw);
       d.addEventListener("focusout", () => {
         leftAt = Date.now();
         setTimeout(() => {
@@ -215,6 +217,7 @@ window.NoveliaPostit = (() => {
             d.querySelector(".fp-pick")?.remove();
             d.classList.remove("picking");
             commit(d, true);
+            redraw();
           }
         }, 0);
       });
@@ -349,6 +352,12 @@ window.NoveliaPostit = (() => {
           els.set(n.cfi, d);
         }
         if (!d.isConnected) plane.append(d);
+        if (d.contains(document.activeElement)) {
+          p.w = Math.max(p.w, Math.min(WOPEN, R.width - 4));
+          p.h = Math.max(p.h, Math.min(H0, R.height - 4));
+          p.x = clamp(p.x, R.left + 2, R.right - p.w - 2);
+          if (p.y < R.bottom) p.y = Math.min(p.y, R.bottom - p.h - 2);
+        }
         Object.assign(d.style, {
           left: p.x - R.left + "px",
           top: p.y - R.top + "px",
@@ -450,6 +459,7 @@ window.NoveliaPostit = (() => {
           moved = true;
           d.classList.add("drag");
           if (rz) {
+            d.classList.add("size");
             d.style.width = clamp(r0.width + dx, WMIN * s, WMAX * s) + "px";
             d.style.height = clamp(r0.height + dy, HMIN * s, HMAX * s) + "px";
           } else
@@ -460,7 +470,7 @@ window.NoveliaPostit = (() => {
           d.removeEventListener("pointerup", up);
           d.removeEventListener("pointercancel", up);
           busy = false;
-          d.classList.remove("drag");
+          d.classList.remove("drag", "size");
           if (!moved) {
             if (grip) d.querySelector(".fp-ta").focus();
             return;

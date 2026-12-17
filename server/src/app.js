@@ -1,9 +1,12 @@
 const crypto = require("node:crypto");
 const fs = require("node:fs");
 const path = require("node:path");
+const { Readable } = require("node:stream");
 const Fastify = require("fastify");
 const QRCode = require("qrcode");
 const { mergeState, mergeDraft, mergeStats } = require("./merge");
+const { zip } = require("./zip");
+const { exportFiles } = require("./export");
 const { trimWav } = require("./trim");
 const { Tts } = require("./tts");
 const { GoogleTts } = require("./gtts");
@@ -92,6 +95,8 @@ const cleanItems = (a) =>
       deleted: x.deleted ? 1 : 0,
     }));
 
+const scrub = (a) => a.map((x) => (x.deleted ? { ...x, text: "", label: undefined } : x));
+
 const cleanPostits = (a) =>
   (Array.isArray(a) ? a : [])
     .filter((x) => x && typeof x.cfi === "string" && x.cfi.length <= 2000)
@@ -158,8 +163,8 @@ const cleanShelf = (a) =>
       const o = {
         id: x.id,
         kind,
-        title: txt(x.title, 300),
-        author: txt(x.author, 200),
+        title: x.deleted ? "" : txt(x.title, 300),
+        author: x.deleted ? "" : txt(x.author, 200),
         spine: num(x.spine),
         front: num(x.front),
         back: num(x.back),
@@ -171,7 +176,7 @@ const cleanShelf = (a) =>
       if (kind === "paper")
         Object.assign(o, {
           stars: Math.min(5, Math.max(0, Math.round(num(x.stars)))),
-          review: String(x.review ?? "").slice(0, 2000),
+          review: x.deleted ? "" : String(x.review ?? "").slice(0, 2000),
         });
       if (kind === "deco")
         Object.assign(o, {
@@ -189,12 +194,13 @@ const cleanShelf = (a) =>
 const COVER = /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
 const cleanDraft = (id, d) => ({
   id,
-  title: txt(d.title, 300),
-  author: txt(d.author, 200),
+  title: d.deleted ? "" : txt(d.title, 300),
+  author: d.deleted ? "" : txt(d.author, 200),
   lang: /^[a-z]{2,3}(?:-[A-Za-z]{2})?$/.test(d.lang) ? d.lang : "fr",
-  desc: String(d.desc ?? "").slice(0, 4000),
-  cover:
-    d.cover === undefined
+  desc: d.deleted ? "" : String(d.desc ?? "").slice(0, 4000),
+  cover: d.deleted
+    ? ""
+    : d.cover === undefined
       ? undefined
       : typeof d.cover === "string" && d.cover.length < 3e6 && COVER.test(d.cover)
         ? d.cover
@@ -210,7 +216,7 @@ const cleanDraft = (id, d) => ({
         .slice(0, 2000)
         .map((c) => ({
           id: c.id,
-          title: txt(c.title, 300),
+          title: c.deleted ? "" : txt(c.title, 300),
           html: c.deleted ? "" : String(c.html ?? "").slice(0, 4e6),
           created: num(c.created),
           updated: num(c.updated),
@@ -428,11 +434,11 @@ function build(
   const findByMail = async (mail) =>
     (await db.user.findUnique({ where: { emailKey: emailKey(mail) } })) ||
     db.user.findUnique({ where: { email: mail } });
-  async function emailToken(userId, kind, ttl) {
+  async function emailToken(userId, kind, ttl, data = "") {
     const t = S.randomToken(32);
     await db.emailToken.deleteMany({ where: { userId, kind, usedAt: null } });
     await db.emailToken.create({
-      data: { userId, kind, hash: S.sha256(t), expiresAt: S.now() + ttl },
+      data: { userId, kind, data, hash: S.sha256(t), expiresAt: S.now() + ttl },
     });
     return t;
   }
@@ -534,7 +540,24 @@ function build(
 
   app.post("/api/verify", async (req, reply) => {
     if (RL.hit(`verify:${ipOf(req)}`, 20, 3600)) return tooMany(reply);
-    const r = await findToken((req.body || {}).token, "verify");
+    const token = (req.body || {}).token;
+    const ch = await findToken(token, "email");
+    if (ch) {
+      const old = await db.user.findUnique({ where: { id: ch.userId } });
+      try {
+        await db.user.update({
+          where: { id: old.id },
+          data: { email: ch.data, emailKey: emailKey(ch.data) },
+        });
+      } catch (e) {
+        if (e.code === "P2002") return fail(reply, 409, "taken");
+        throw e;
+      }
+      await db.emailToken.deleteMany({ where: { userId: old.id } });
+      alert(req, old, "email", { email: esc(ch.data) });
+      return { ok: true, email: ch.data, changed: true };
+    }
+    const r = await findToken(token, "verify");
     if (!r) return fail(reply, 400, "bad_verify");
     await consume(r);
     const u = await db.user.update({ where: { id: r.userId }, data: { emailVerified: true } });
@@ -735,6 +758,32 @@ function build(
     for (const [k, v] of challenges) if (v.exp < t) challenges.delete(k);
   }, 60_000).unref();
 
+  async function wipeUser(id) {
+    const shares = await db.share.findMany({ where: { userId: id }, select: { id: true } });
+    await db.user.delete({ where: { id } });
+    for (const d of ["files", "avatars", "covers", "spines"])
+      fs.rmSync(path.join(dataDir, d, id), { recursive: true, force: true });
+    for (const s of shares) dropShare(s.id);
+    for (const [k, v] of presence) if (v.user === id) presence.delete(k);
+  }
+  const dropShare = (id) => {
+    for (const x of ["epub", "cover"])
+      fs.rmSync(path.join(dataDir, "shares", `${id}.${x}`), { force: true });
+  };
+
+  app.get("/api/export/:token", async (req, reply) => {
+    if (RL.hit(`export:${ipOf(req)}`, 30, 3600)) return tooMany(reply);
+    const r = await findToken(req.params.token, "export");
+    if (!r) return fail(reply, 404, "bad_export");
+    return reply
+      .type("application/zip")
+      .header(
+        "Content-Disposition",
+        `attachment; filename="novelia-${new Date().toISOString().slice(0, 10)}.zip"`,
+      )
+      .send(Readable.from(zip(exportFiles(db, dataDir, r.userId)), { objectMode: false }));
+  });
+
   app.register(async (api) => {
     api.addHook("preHandler", async (req, reply) => {
       const tok = (req.headers.authorization || "").replace(/^Bearer /, "");
@@ -784,6 +833,7 @@ function build(
         sessions,
         emailVerified: u.emailVerified,
         mfaEnabled: u.mfaEnabled,
+        noStats: u.noStats,
         recoveryLeft,
         storageMB: Math.round(dirSize(path.join(dataDir, "files", id)) / 1048576),
         quotaMB,
@@ -802,6 +852,10 @@ function build(
         if (data.name.length > 40) return fail(reply, 400, "name_long");
       }
       if ("lang" in b) data.lang = pick(b.lang) || "";
+      if (typeof b.noStats === "boolean") {
+        data.noStats = b.noStats;
+        if (b.noStats) data.stats = "{}";
+      }
       await db.user.update({ where: { id: req.userId }, data });
       return me(req.userId);
     });
@@ -841,6 +895,40 @@ function build(
       await db.session.deleteMany({ where: { userId: u.id, NOT: { id: req.sessionId } } });
       alert(req, u, "pw", { device: esc(deviceOf(req)) });
       return { ok: true };
+    });
+    api.post("/api/me/email", async (req, reply) => {
+      const u = await reauth(req, reply);
+      if (!u) return;
+      const next = normEmail((req.body || {}).email);
+      if (!EMAIL.test(next) || next.length > 254) return fail(reply, 400, "bad_email");
+      const ex = await findByMail(next);
+      if (next === u.email || (ex && ex.id !== u.id)) return fail(reply, 409, "taken");
+      const tok = await emailToken(u.id, "email", 24 * 3600, next);
+      await mail(
+        req,
+        { ...u, email: next },
+        "newmail",
+        {},
+        { label: "m_verify_btn", url: `${base}/app/#verify=${tok}` },
+      );
+      return { ok: true };
+    });
+    api.post("/api/me/export", async (req, reply) => {
+      if (RL.hit(`exportnew:${req.userId}`, 10, 3600)) return tooMany(reply);
+      return { url: `/api/export/${await emailToken(req.userId, "export", 600)}` };
+    });
+    api.get("/api/me/shares", async (req) =>
+      db.share.findMany({
+        where: { userId: req.userId, expiresAt: { gt: S.now() } },
+        select: { id: true, title: true, author: true, createdAt: true, expiresAt: true },
+        orderBy: { createdAt: "desc" },
+      }),
+    );
+    api.delete("/api/me/shares/:id", async (req) => {
+      const id = String(req.params.id);
+      const r = await db.share.deleteMany({ where: { id, userId: req.userId } });
+      if (r.count) dropShare(id);
+      return { ok: true, closed: r.count };
     });
     api.post("/api/me/qr", async (req, reply) => {
       if (RL.hit(`qr:${req.userId}`, 30, 900)) return tooMany(reply);
@@ -1036,11 +1124,7 @@ function build(
     api.delete("/api/me", async (req, reply) => {
       const u = await reauth(req, reply);
       if (!u) return;
-      await db.user.delete({ where: { id: u.id } });
-      fs.rmSync(path.join(dataDir, "files", u.id), { recursive: true, force: true });
-      fs.rmSync(avatarFile(u.id), { force: true });
-      fs.rmSync(path.join(dataDir, "covers", u.id), { recursive: true, force: true });
-      fs.rmSync(path.join(dataDir, "spines", u.id), { recursive: true, force: true });
+      await wipeUser(u.id);
       mail(req, u, "del");
       return { ok: true };
     });
@@ -1080,6 +1164,13 @@ function build(
       m.removed
         ? {
             removed: m.removed,
+            title: "",
+            author: "",
+            cfi: "",
+            progress: 0,
+            posUpdated: 0,
+            nameTitle: "",
+            nameUpdated: 0,
             bookmarks: "[]",
             highlights: "[]",
             postits: "[]",
@@ -1098,9 +1189,9 @@ function build(
             progress: Number(m.position.progress) || 0,
             posUpdated: Number(m.position.updated) || 0,
             removed: null,
-            bookmarks: JSON.stringify(m.bookmarks),
-            highlights: JSON.stringify(m.highlights),
-            postits: JSON.stringify(m.postits),
+            bookmarks: JSON.stringify(scrub(m.bookmarks)),
+            highlights: JSON.stringify(scrub(m.highlights)),
+            postits: JSON.stringify(scrub(m.postits)),
             coverUpdated: m.cover.updated,
             coverCustom: m.cover.custom,
             nameTitle: m.name.title,
@@ -1262,7 +1353,7 @@ function build(
     api.put("/api/shelf", async (req, reply) => {
       const inc = (req.body || {}).items;
       if (!Array.isArray(inc)) return fail(reply, 400, "bad_shelf");
-      const merged = mergeCollections(await shelfOf(req.userId), cleanShelf(inc));
+      const merged = mergeCollections(cleanShelf(await shelfOf(req.userId)), cleanShelf(inc));
       const json = JSON.stringify(merged);
       if (json.length > 3 * 1048576) return fail(reply, 413, "too_big");
       await db.user.update({ where: { id: req.userId }, data: { shelf: json } });
@@ -1282,7 +1373,11 @@ function build(
         return fail(reply, 400, "bad_stats");
       const json = JSON.stringify(mergeStats(await statsOf(req.userId), inc));
       if (json.length > 2 * 1048576) return fail(reply, 413, "too_big");
-      await db.user.update({ where: { id: req.userId }, data: { stats: json } });
+      const kept = await db.user.updateMany({
+        where: { id: req.userId, noStats: false },
+        data: { stats: json },
+      });
+      if (!kept.count) return {};
       return JSON.parse(json);
     });
     api.get("/api/spines/:id", SP, async (req, reply) => {
@@ -1573,13 +1668,7 @@ function build(
       const stale = await db.user.findMany({
         where: { emailVerified: false, createdAt: { lt: new Date(Date.now() - 48 * 3600e3) } },
       });
-      for (const u of stale) {
-        await db.user.delete({ where: { id: u.id } });
-        fs.rmSync(path.join(dataDir, "files", u.id), { recursive: true, force: true });
-        fs.rmSync(path.join(dataDir, "avatars", u.id), { force: true });
-        fs.rmSync(path.join(dataDir, "covers", u.id), { recursive: true, force: true });
-        fs.rmSync(path.join(dataDir, "spines", u.id), { recursive: true, force: true });
-      }
+      for (const u of stale) await wipeUser(u.id);
       await db.session.deleteMany({ where: { expiresAt: { lt: n } } });
 
       await db.share.deleteMany({ where: { expiresAt: { lt: n } } });
@@ -1771,6 +1860,18 @@ function build(
           "Novelia sets no advertising or analytics cookies: what is stored on your device, what is needed and what asks for your consent.",
         ],
       },
+      "/accessibilite": {
+        file: "legal.html",
+        doc: "A11y",
+        fr: [
+          "Accessibilité — Novelia",
+          "Déclaration d’accessibilité de Novelia : ce qui est en place, ce qui manque, et comment signaler un problème.",
+        ],
+        en: [
+          "Accessibility — Novelia",
+          "Novelia accessibility statement: what is in place, what is missing, and how to report a problem.",
+        ],
+      },
       "/mentions-legales": {
         file: "legal.html",
         doc: "Notice",
@@ -1929,6 +2030,7 @@ function build(
     app.get("/conditions", seoPage("/conditions"));
     app.get("/confidentialite", seoPage("/confidentialite"));
     app.get("/cookies", seoPage("/cookies"));
+    app.get("/accessibilite", seoPage("/accessibilite"));
     app.get("/mentions-legales", seoPage("/mentions-legales"));
     app.get("/sitemap.xml", (_req, reply) => {
       const mod = (f) =>

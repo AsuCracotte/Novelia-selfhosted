@@ -28,6 +28,7 @@ model User {
   lang            String         @default("")
   shelf           String         @default("[]")
   stats           String         @default("{}")
+  noStats         Boolean        @default(false)
   sessions        Session[]
   books           BookState[]
   drafts          Draft[]
@@ -63,6 +64,7 @@ model EmailToken {
   id        String @id @default(cuid())
   userId    String
   kind      String
+  data      String @default("")
   hash      String @unique
   expiresAt Float
   usedAt    Float?

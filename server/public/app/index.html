@@ -14,6 +14,9 @@
         --fg: #222222;
         --ac: color-mix(in srgb, #6d5bd0 80%, var(--fg));
         --acfg: #fff;
+        --bad: #b93327;
+        --good: #23713f;
+        --warn: #95540c;
         --muted: color-mix(in srgb, var(--fg) 75%, var(--bg));
         --line: color-mix(in srgb, var(--fg) 12%, var(--bg));
         --soft: color-mix(in srgb, var(--fg) 6%, var(--bg));
@@ -28,6 +31,9 @@
       :root.dark {
         --ac: color-mix(in srgb, #a798ff 80%, var(--fg));
         --acfg: #15122a;
+        --bad: #ff8f85;
+        --good: #6fd097;
+        --warn: #efab63;
         --shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 14px 34px -8px rgba(0, 0, 0, 0.7);
       }
       :root {
@@ -94,9 +100,37 @@
       button {
         cursor: pointer;
       }
-      :focus-visible {
+      :focus-visible,
+      label:has(> .vh:focus-visible) {
         outline: 2px solid var(--ac);
         outline-offset: 2px;
+      }
+      .sheet:focus {
+        outline: none;
+      }
+      .skip {
+        position: fixed;
+        left: 12px;
+        top: 12px;
+        z-index: 60;
+        padding: 10px 16px;
+        border-radius: 12px;
+        background: var(--fg);
+        color: var(--bg);
+      }
+      .skip:not(:focus) {
+        clip-path: inset(50%);
+      }
+      main:focus {
+        outline: none;
+      }
+      .vh {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
       }
       svg.i {
         width: 20px;
@@ -167,7 +201,7 @@
         background: var(--soft);
       }
       .btn.danger {
-        color: #d4473a;
+        color: var(--bad);
       }
       h1,
       h2,
@@ -305,7 +339,6 @@
         display: block;
         margin-top: 28px;
         font-size: 12px;
-        opacity: 0.7;
       }
       @media (max-width: 560px) {
         .app-foot nav {
@@ -1099,6 +1132,11 @@
         cursor: pointer;
         z-index: 1;
       }
+      .switch:has(input:focus-visible) {
+        outline: 2px solid var(--ac);
+        outline-offset: 2px;
+        border-radius: 99px;
+      }
       .switch span {
         position: absolute;
         inset: 0;
@@ -1556,14 +1594,14 @@
         padding: 3px 8px;
         border-radius: 99px;
         background: color-mix(in srgb, var(--ac) 14%, var(--bg));
-        color: var(--ac);
+        color: color-mix(in srgb, var(--ac) 80%, var(--fg));
         white-space: nowrap;
       }
       .ok {
-        color: #3c9a5f;
+        color: var(--good);
       }
       .warn {
-        color: #d0812e;
+        color: var(--warn);
       }
       details {
         margin-top: 6px;
@@ -3445,6 +3483,7 @@
       </defs>
     </svg>
     <div id="lib">
+      <a class="skip" href="#sect" id="skip" data-t="skip"></a>
       <header class="head">
         <div class="head-row">
           <div class="brand">
@@ -3476,7 +3515,7 @@
       <button id="mobileFab">
         <svg class="i"><use href="#i-phone" /></svg><span data-t="onMobile"></span>
       </button>
-      <main>
+      <main tabindex="-1">
         <div id="hero"></div>
         <div id="statsWrap"></div>
         <div id="colsWrap"></div>
@@ -3499,6 +3538,7 @@
               <a href="/cookies" target="_blank" rel="noopener" data-t="cookies"></a>
               <a href="/cookies" data-consent data-t="cookieManage"></a>
               <a href="/mentions-legales" target="_blank" rel="noopener" data-t="notice"></a>
+              <a href="/accessibilite" target="_blank" rel="noopener" data-t="a11y"></a>
             </div>
           </nav>
           <small id="appV"></small>
@@ -4016,7 +4056,7 @@
     <div class="sheet" id="shAsk">
       <div class="grab"></div>
       <h3 id="askTitle"></h3>
-      <label class="field"><input type="text" id="askIn" maxlength="300" /></label>
+      <label class="field"><input type="text" id="askIn" maxlength="300" aria-labelledby="askTitle" /></label>
       <div class="acts">
         <button class="btn pri" id="askOk" data-t="ok"></button
         ><button class="btn ghost" id="askNo" data-t="cancel"></button>
@@ -4099,6 +4139,24 @@
           <div id="pkList" class="group pkOnly"></div>
         </div>
         <details>
+          <summary data-t="changeMail"></summary>
+          <label class="field"
+            ><span data-t="newMail"></span
+            ><input type="email" id="mailNew" autocomplete="email" maxlength="254"
+          /></label>
+          <label class="field"
+            ><span data-t="password"></span
+            ><input type="password" id="mailPw" autocomplete="current-password"
+          /></label>
+          <label class="field mfaF"
+            ><span data-t="mfaCode"></span
+            ><input id="mailCode" inputmode="numeric" autocomplete="one-time-code" maxlength="11"
+          /></label>
+          <div class="acts" style="margin-top: 6px">
+            <button class="btn" id="mailSave" data-t="changeMail"></button>
+          </div>
+        </details>
+        <details>
           <summary data-t="changePw"></summary>
           <label class="field"
             ><span data-t="curPw"></span
@@ -4125,6 +4183,18 @@
         <div class="acts" style="margin-top: 4px">
           <button class="btn ghost" id="logOthers" data-t="logOthers"></button>
         </div>
+        <div id="shareBox" hidden>
+          <div class="lbl" data-t="myShares"></div>
+          <div id="shareList" class="group" style="padding: 0 14px"></div>
+        </div>
+        <div class="lbl" data-t="myData"></div>
+        <p class="mut" data-t="dataCopyTxt"></p>
+        <div class="acts">
+          <button class="btn" id="dataCopy" data-t="dataCopy"></button>
+        </div>
+        <p class="mut" style="margin-top: 10px">
+          <a href="/confidentialite#droits" target="_blank" rel="noopener" style="color: inherit" data-t="dataRights"></a>
+        </p>
         <div class="acts">
           <button class="btn pri" id="aSyncNow">
             <svg class="i"><use href="#i-sync" /></svg><span data-t="sync"></span></button
@@ -4132,7 +4202,7 @@
         </div>
         <div class="lbl" data-t="danger"></div>
         <details>
-          <summary style="color: #e5484d" data-t="delAccount"></summary>
+          <summary style="color: var(--bad)" data-t="delAccount"></summary>
           <p class="mut" data-t="delAccountTxt"></p>
           <label class="field"
             ><span data-t="password"></span
@@ -4240,6 +4310,13 @@
           <div class="acts"><button class="btn ghost back" data-t="backToLogin"></button></div>
         </div>
       </div>
+      <div>
+        <div class="row">
+          <label for="statsOn" data-t="statsOn"></label
+          ><span class="switch"><input type="checkbox" id="statsOn" /><span></span></span>
+        </div>
+        <p class="mut" style="margin: 0 0 12px" data-t="statsOnTxt"></p>
+      </div>
       <div id="nudgeRow" hidden>
         <div class="row">
           <label for="nudge" data-t="nudge"></label
@@ -4323,14 +4400,15 @@
     <div id="msg"></div>
     <script src="jszip.min.js"></script>
     <script src="epub.min.js"></script>
-    <script src="notes.js?v=2.9.29"></script>
-    <script src="write.js?v=2.9.29"></script>
-    <script src="voice.js?v=2.9.29"></script>
-    <script src="postit.js?v=2.9.29"></script>
-    <script src="glb.js?v=2.9.29"></script>
-    <script src="stats.js?v=2.9.29"></script>
-    <script src="smooth.js?v=2.9.29"></script>
-    <script src="app.js?v=2.9.29"></script>
-    <script src="/consent.js?v=3.3.4"></script>
+    <script src="notes.js?v=2.9.31"></script>
+    <script src="write.js?v=2.9.31"></script>
+    <script src="voice.js?v=2.9.31"></script>
+    <script src="postit.js?v=2.9.31"></script>
+    <script src="glb.js?v=2.9.31"></script>
+    <script src="stats.js?v=2.9.31"></script>
+    <script src="smooth.js?v=2.9.31"></script>
+    <script src="app.js?v=2.9.31"></script>
+    <script src="a11y.js?v=2.9.31"></script>
+    <script src="/consent.js?v=3.4.0"></script>
   </body>
 </html>

@@ -785,7 +785,7 @@ ${d.desc ? `<dc:description>${xesc(d.desc)}</dc:description>` : ""}<meta propert
 .fw-ib{width:40px;height:40px;border:0;border-radius:50%;background:transparent;display:grid;place-items:center;flex:none;transition:background .15s}
 .fw-ib:hover{background:var(--soft)}.fw-ib.on{background:color-mix(in srgb,var(--ac) 16%,var(--bg));color:var(--ac)}.fw-ib:disabled{opacity:.35;cursor:default}
 .fw-btn{border:0;border-radius:999px;padding:9px 16px;background:var(--soft);font-weight:600;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;transition:filter .15s,transform .1s}
-.fw-btn:active{transform:scale(.97)}.fw-btn.pri{background:var(--ac);color:var(--acfg)}.fw-btn.pri:hover{filter:brightness(1.08)}.fw-btn.danger{color:#d33}
+.fw-btn:active{transform:scale(.97)}.fw-btn.pri{background:var(--ac);color:var(--acfg)}.fw-btn.pri:hover{filter:brightness(1.08)}.fw-btn.danger{color:var(--bad)}
 .fw-sp{flex:1}
 .fw-lh,.fw-top{display:flex;align-items:center;gap:6px;padding:calc(var(--sat) + 10px) 16px 10px;border-bottom:1px solid var(--line);flex:none}
 .fw-lh h2{margin:0 0 0 4px;font:500 22px/1.2 var(--serif)}

@@ -127,6 +127,28 @@ const TX = {
     justify: "Texte justifié",
     autoScroll: "Défilement automatique",
     focusMode: "Mode focus (paragraphe par paragraphe)",
+    skip: "Aller au contenu",
+    a11y: "Accessibilité : non conforme",
+    myData: "Vos données",
+    statsOn: "Statistiques de lecture",
+    statsOnTxt:
+      "Temps de lecture, pages et badges. Désactivez pour ne plus rien enregistrer et effacer ce qui l’a été.",
+    confirmStatsOff: "Effacer vos statistiques de lecture et ne plus en enregistrer ?",
+    statsGone: "Statistiques effacées",
+    dataCopy: "Télécharger mes données",
+    dataCopyTxt:
+      "Un fichier ZIP avec vos livres, vos notes, vos manuscrits et toutes les informations de votre compte, dans des formats ouverts.",
+    dataCopyGo: "Téléchargement lancé",
+    dataCopyOld: "Mettez l’appli Android à jour, ou faites-le depuis un navigateur.",
+    dataRights: "Vos droits et notre contact",
+    myShares: "Partages en cours",
+    shareUntil: "Lien valable jusqu’au {d}",
+    shareStop: "Arrêter",
+    shareStopped: "Partage arrêté : le lien ne marche plus",
+    changeMail: "Changer d’adresse e-mail",
+    newMail: "Nouvelle adresse e-mail",
+    mailAsked: "Lien de confirmation envoyé à la nouvelle adresse",
+    mailChanged: "Adresse e-mail modifiée",
     nudge: "Rappels de lecture",
     nudgeTxt: "Une petite notification vers 19 h, seulement si vous n’avez pas encore lu sur ce téléphone aujourd’hui.",
     nudgeDenied: "Autorisez d’abord les notifications de Novelia dans les réglages d’Android.",
@@ -601,6 +623,28 @@ const TX = {
     justify: "Justified text",
     autoScroll: "Auto scroll",
     focusMode: "Focus mode (paragraph by paragraph)",
+    skip: "Skip to content",
+    a11y: "Accessibility: not compliant",
+    myData: "Your data",
+    statsOn: "Reading statistics",
+    statsOnTxt:
+      "Reading time, pages and badges. Turn off to stop recording and erase what was recorded.",
+    confirmStatsOff: "Erase your reading statistics and stop recording them?",
+    statsGone: "Statistics erased",
+    dataCopy: "Download my data",
+    dataCopyTxt:
+      "A ZIP file with your books, notes, writing and everything held on your account, in open formats.",
+    dataCopyGo: "Download started",
+    dataCopyOld: "Update the Android app, or do this from a browser.",
+    dataRights: "Your rights and how to reach us",
+    myShares: "Active shares",
+    shareUntil: "Link valid until {d}",
+    shareStop: "Stop",
+    shareStopped: "Sharing stopped: the link no longer works",
+    changeMail: "Change email address",
+    newMail: "New email address",
+    mailAsked: "Confirmation link sent to the new address",
+    mailChanged: "Email address changed",
     nudge: "Reading reminders",
     nudgeTxt: "A little notification around 7 pm, only if you haven’t read on this phone today.",
     nudgeDenied: "First allow Novelia notifications in Android settings.",
@@ -1454,14 +1498,15 @@ const resumeBook = (all) =>
   all.find((b) => (b.lastRead || (b.progress || 0) > 0) && (b.progress || 0) < 0.98);
 const wgImg = new Map();
 let wgT;
-let nudgeBook = "";
+let nudgeBook = "",
+  nudgeRead = false;
 const nudgeOn = () => localStorage.noveliaNudge !== "0";
 function nudge(ask) {
   const [sec, pages] = NoveliaStats.summary().today,
     b = nudgeBook.replace(/[\n|]/g, " ");
   window.NoveliaAndroid?.setNudge?.(
     nudgeOn(),
-    sec >= 60 || pages > 0,
+    sec >= 60 || pages > 0 || nudgeRead,
     t("nudges") + (b ? "\n" + t("nudgesB", { b }) : ""),
     ask,
   );
@@ -1534,6 +1579,7 @@ function widgetSync(all) {
     const b = resumeBook(all),
       w = NoveliaStats.widgets();
     nudgeBook = b?.title || "";
+    nudgeRead = all.some((x) => x.lastRead >= new Date().setHours(0, 0, 0, 0));
     nudge(true);
     w.progress = b
       ? {
@@ -1587,6 +1633,7 @@ function foldHead(sect, key, ...bodies) {
     sect.classList.toggle("folded", f);
     b.setAttribute("aria-expanded", String(!f));
     b.title = t(f ? "unfold" : "fold");
+    b.setAttribute("aria-label", b.title + " : " + h.textContent);
     bodies.forEach((e) => e && (anim && window.slide ? slide(e, !f) : (e.hidden = f)));
   };
   b.onclick = () => {
@@ -1886,7 +1933,7 @@ async function render() {
       h.onclick = () => openBook(last.hash);
       $("hero").append(h);
     }
-    if (!q) {
+    if (!q && !NoveliaStats.off()) {
       const c = NoveliaStats.preview($("statsWrap"), openStats);
       foldHead(c.previousElementSibling, "stats", c);
     }
@@ -5019,7 +5066,7 @@ function addHl(cfi, color, text) {
     try {
       rend.annotations.remove(cfi, "highlight");
     } catch (e) {}
-    Object.assign(h, { color, deleted: 0, updated: n });
+    Object.assign(h, { color, text, deleted: 0, updated: n });
   } else cur.highlights.push((h = { cfi, color, text, created: n, updated: n, deleted: 0 }));
   drawHl(h);
   putB(cur);
@@ -5106,6 +5153,7 @@ $("bCfg").onclick = () => {
   if (dav) {
     loadProfile().catch(() => {});
     loadSessions();
+    loadShares();
     loadPasskeys();
     loadMfaApps();
   }
@@ -5801,6 +5849,11 @@ function Api(c) {
       jf("/api/me/avatar", { method: "PUT", headers: { "Content-Type": blob.type }, body: blob }),
     delAvatar: () => jf("/api/me/avatar", { method: "DELETE" }),
     password: (current, next, code) => P("/api/me/password", { current, next, code }),
+    setNoStats: (noStats) => P("/api/me", { noStats }, "PATCH"),
+    setEmail: (email, password, code) => P("/api/me/email", { email, password, code }),
+    exportUrl: async () => new URL((await P("/api/me/export")).url, location.href).href,
+    shares: () => jf("/api/me/shares"),
+    unshare: (id) => jf("/api/me/shares/" + encodeURIComponent(id), { method: "DELETE" }),
     logout: () => P("/api/logout"),
     logoutOthers: () => P("/api/logout-others"),
     remove: (password, code) => P("/api/me", { password, code }, "DELETE"),
@@ -5821,6 +5874,7 @@ function Api(c) {
     loginReqs: () => jf("/api/me/login-requests"),
     loginAnswer: (id, b) => P("/api/me/login-requests/" + encodeURIComponent(id), b),
     async stats() {
+      if (NoveliaStats.off()) return;
       NoveliaStats.merge(await P("/api/stats", NoveliaStats.data(), "PUT"));
     },
 
@@ -5922,10 +5976,80 @@ async function loadSessions() {
     });
   } catch (e) {}
 }
+async function loadShares() {
+  const L = $("shareList");
+  const ss = dav ? await dav.shares().catch(() => []) : [];
+  $("shareBox").hidden = !ss.length;
+  L.innerHTML = "";
+  ss.forEach((x) => {
+    const d = document.createElement("div");
+    d.className = "sess";
+    d.innerHTML = `<div class="tx"><b>${esc(x.title)}</b><small>${t("shareUntil", { d: new Date(x.expiresAt * 1000).toLocaleDateString(LOC) })}</small></div><button class="btn ghost">${t("shareStop")}</button>`;
+    d.querySelector("button").onclick = async () => {
+      try {
+        await dav.unshare(x.id);
+        msg(t("shareStopped"));
+        loadShares();
+      } catch (e) {
+        err(e);
+      }
+    };
+    L.append(d);
+  });
+}
+$("skip").onclick = (e) => {
+  e.preventDefault();
+  document.querySelector("#lib main").focus();
+};
+const statsUI = () => ($("statsOn").checked = !NoveliaStats.off());
+statsUI();
+$("statsOn").onchange = async (e) => {
+  const off = !e.target.checked;
+  if (off && !confirm(t("confirmStatsOff"))) return statsUI();
+  try {
+    if (dav) ME = await dav.setNoStats(off);
+    NoveliaStats.refuse(off);
+    if (off) msg(t("statsGone"));
+    render();
+  } catch (x) {
+    err(x);
+  }
+  statsUI();
+};
+$("dataCopy").onclick = async () => {
+  const A = window.NoveliaAndroid;
+  if (A && !A.download) return msg(t("dataCopyOld"));
+  try {
+    const u = await dav.exportUrl();
+    A ? A.download(u) : (location.href = u);
+    msg(t("dataCopyGo"));
+  } catch (x) {
+    err(x);
+  }
+};
+$("mailSave").onclick = async () => {
+  try {
+    await dav.setEmail($("mailNew").value, $("mailPw").value, $("mailCode").value);
+    ["mailNew", "mailPw", "mailCode"].forEach((i) => ($(i).value = ""));
+    msg(t("mailAsked"));
+  } catch (x) {
+    err(x);
+  }
+};
 async function loadProfile() {
   if (!dav) return;
   const prev = ME?.avatar;
   ME = await dav.me();
+  const acc = account();
+  if (acc && acc.email !== ME.email) {
+    acc.email = ME.email;
+    (sessionStorage.noveliaAcc ? sessionStorage : localStorage).noveliaAcc = JSON.stringify(acc);
+  }
+  if (NoveliaStats.off() !== !!ME.noStats) {
+    NoveliaStats.refuse(!!ME.noStats);
+    statsUI();
+    render();
+  }
   localStorage.noveliaMe = JSON.stringify(ME);
   if (ME.avatar && (ME.avatar !== prev || !avUrl)) {
     const b = await dav.avatar();
@@ -6596,6 +6720,12 @@ async function mailLinks() {
   }
   if (v) {
     const r = await pub("/api/verify", { token: v });
+    if (r.ok && r.j.changed) {
+      initDav();
+      if (dav) loadProfile().catch(() => {});
+      $("aMail").value = r.j.email;
+      return dav ? msg(t("mailChanged")) : info(t("mailChanged"));
+    }
     if (r.ok) {
       $("aMail").value = r.j.email || "";
       info(t("verified"));
@@ -6627,7 +6757,7 @@ async function doSync() {
 }
 $("bSync").onclick = doSync;
 
-const APPV = "2.9.29";
+const APPV = "2.9.31";
 $("appV").textContent =
   "Novelia " + (/Novelia(?:Android)?\/(\d+\.\d+\.\d+)/.exec(navigator.userAgent)?.[1] || APPV);
 let updShown = false;

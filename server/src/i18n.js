@@ -13,6 +13,7 @@ const M = {
     signup_closed: "Les inscriptions sont fermées",
     bad_email: "Adresse mail invalide",
     bad_verify: "Lien invalide ou expiré. Demandez un nouveau mail de confirmation.",
+    bad_export: "Lien de téléchargement expiré. Relancez l’export depuis « Mon compte ».",
     bad_reset: "Lien invalide ou expiré. Refaites une demande « Mot de passe oublié ».",
     bad_qr: "QR code expiré ou déjà utilisé. Rouvrez-le sur l’appareil connecté.",
     mfa_required: "Code de double authentification requis",
@@ -102,6 +103,13 @@ const M = {
     m_verify_b:
       "<p>Pour activer votre compte, confirmez votre adresse mail. Le lien est valable 24 heures.</p>",
     m_verify_btn: "Confirmer mon adresse",
+    m_newmail_s: "Confirmez votre nouvelle adresse",
+    m_newmail_t: "Nouvelle adresse e-mail",
+    m_newmail_b:
+      "<p>Pour utiliser cette adresse avec votre compte Novelia, confirmez-la. Le lien est valable 24 heures.</p><p>Si vous n’avez rien demandé, ignorez ce mail.</p>",
+    m_email_s: "Adresse e-mail modifiée",
+    m_email_t: "L’adresse de votre compte a changé",
+    m_email_b: "<p>Votre compte Novelia utilise maintenant l’adresse <b>{email}</b>.</p>",
     m_rec_s: "Code de secours utilisé",
     m_rec_t: "Un code de secours a été utilisé",
     m_rec_b:
@@ -143,6 +151,7 @@ const M = {
     signup_closed: "Sign-ups are closed",
     bad_email: "Invalid email address",
     bad_verify: "Invalid or expired link. Request a new confirmation email.",
+    bad_export: "This download link has expired. Start the export again from “My account”.",
     bad_reset: "Invalid or expired link. Make a new “Forgot password” request.",
     bad_qr: "QR code expired or already used. Open it again on the signed-in device.",
     mfa_required: "Two-factor authentication code required",
@@ -226,6 +235,13 @@ const M = {
     m_verify_b:
       "<p>To activate your account, confirm your email address. The link is valid for 24 hours.</p>",
     m_verify_btn: "Confirm my address",
+    m_newmail_s: "Confirm your new address",
+    m_newmail_t: "New email address",
+    m_newmail_b:
+      "<p>To use this address with your Novelia account, confirm it. The link is valid for 24 hours.</p><p>If you did not ask for this, ignore this email.</p>",
+    m_email_s: "Email address changed",
+    m_email_t: "Your account address has changed",
+    m_email_b: "<p>Your Novelia account now uses the address <b>{email}</b>.</p>",
     m_rec_s: "Recovery code used",
     m_rec_t: "A recovery code was used",
     m_rec_b: "<p>A two-factor recovery code has just been used. You have <b>{n}</b> left.</p>",

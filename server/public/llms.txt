@@ -16,6 +16,7 @@ Pages are available in French (default) and English (add `?lang=en`). They rende
 - [Privacy policy](/confidentialite)
 - [Cookies and local storage](/cookies)
 - [Legal notice](/mentions-legales)
+- [Accessibility statement](/accessibilite)
 
 ## Optional
 
